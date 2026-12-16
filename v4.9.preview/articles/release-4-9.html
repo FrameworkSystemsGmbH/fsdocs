@@ -87,6 +87,83 @@
         <article data-uid="">
 <h1 id="release-information-framework-studio-49">Release-Information Framework Studio 4.9</h1>
 
+<h2 id="491-08012027">4.9.1 (08.01.2027)</h2>
+<p>Die Auslieferung umfasst die folgenden Pakete:</p>
+<ul>
+<li>FS_4.9.1_Setup_x64</li>
+</ul>
+<p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
+<h4 id="neue-dlls">Neue DLLs</h4>
+<p>Der MSTest-Adapter (<code>MSTest.TestAdapter</code> 4.3.3) wird jetzt zusammen mit <code>MSTest.TestFramework</code> ausgeliefert.
+Folgende DLLs werden zusätzlich von Framework Studio ausgeliefert:</p>
+<table>
+<thead>
+<tr>
+<th>DLL</th>
+<th>Herkunft (NuGet-Paket)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MSTest.TestAdapter.dll</code></td>
+<td>MSTest.TestAdapter</td>
+</tr>
+<tr>
+<td><code>MSTestAdapter.PlatformServices.dll</code></td>
+<td>MSTest.TestAdapter</td>
+</tr>
+<tr>
+<td><code>Microsoft.Testing.Platform.dll</code></td>
+<td>Microsoft.Testing.Platform</td>
+</tr>
+<tr>
+<td><code>Microsoft.Testing.Extensions.VSTestBridge.dll</code></td>
+<td>Microsoft.Testing.Extensions.VSTestBridge</td>
+</tr>
+<tr>
+<td><code>Microsoft.Testing.Extensions.TrxReport.Abstractions.dll</code></td>
+<td>Microsoft.Testing.Extensions.TrxReport.Abstractions</td>
+</tr>
+<tr>
+<td><code>Microsoft.TestPlatform.CoreUtilities.dll</code></td>
+<td>Microsoft.TestPlatform.ObjectModel</td>
+</tr>
+<tr>
+<td><code>Microsoft.TestPlatform.PlatformAbstractions.dll</code></td>
+<td>Microsoft.TestPlatform.ObjectModel</td>
+</tr>
+<tr>
+<td><code>Microsoft.VisualStudio.TestPlatform.ObjectModel.dll</code></td>
+<td>Microsoft.TestPlatform.ObjectModel</td>
+</tr>
+<tr>
+<td><code>System.Reflection.Metadata.dll</code></td>
+<td>System.Reflection.Metadata</td>
+</tr>
+</tbody>
+</table>
+<h4 id="aktualisierte-bibliotheken">Aktualisierte Bibliotheken</h4>
+<table>
+<thead>
+<tr>
+<th>Bibliothek</th>
+<th>bisher</th>
+<th>neu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System.Text.Json</td>
+<td>10.0.15</td>
+<td>10.0.16</td>
+</tr>
+<tr>
+<td>Microsoft.Extensions.* (DI, Logging, ...)</td>
+<td>10.0.15</td>
+<td>10.0.16</td>
+</tr>
+</tbody>
+</table>
 <h2 id="490-04122026">4.9.0 (04.12.2026)</h2>
 <p>Die Auslieferung umfasst die folgenden Pakete:</p>
 <ul>
@@ -98,7 +175,7 @@
 <ul>
 <li>Der Authentication Service kann nun ein <code>JWT</code> eines registrierten Identity Providers direkt verarbeiten.</li>
 </ul>
-<h3 id="aktualisierte-bibliotheken">Aktualisierte Bibliotheken</h3>
+<h3 id="aktualisierte-bibliotheken-1">Aktualisierte Bibliotheken</h3>
 <p>Mit Framework Studio 4.9 wurden die Versionen aller referenzierten Pakete aktualisiert.
 Die folgende Tabelle zeigt die Bibliotheken, die für eigenen Anwendungscode am relevantesten sind:</p>
 <table>
@@ -192,12 +269,37 @@ Details siehe <a href="../doc/resources/reference-check.html">Referenz-Prüfung 
 </div>
 <h4 id="neue-dlls-im-publish">Neue DLLs im Publish</h4>
 <p>Folgende DLLs werden beim Publish und beim Publish2Go nun zusätzlich ausgeliefert:</p>
-<ul>
-<li><code>Microsoft.Bcl.HashCode.dll</code></li>
-<li><code>Microsoft.Data.SqlClient.Extensions.Abstractions.dll</code></li>
-<li><code>Microsoft.Data.SqlClient.Internal.Logging.dll</code></li>
-<li><code>SQLite.Interop.dll</code></li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>DLL</th>
+<th>Herkunft (NuGet-Paket)</th>
+<th>Hinweis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Microsoft.Bcl.HashCode.dll</code></td>
+<td>Microsoft.Bcl.HashCode</td>
+<td>Abhängigkeit der aktualisierten Pakete</td>
+</tr>
+<tr>
+<td><code>Microsoft.Data.SqlClient.Extensions.Abstractions.dll</code></td>
+<td>Microsoft.Data.SqlClient</td>
+<td>neu ab Microsoft.Data.SqlClient 7</td>
+</tr>
+<tr>
+<td><code>Microsoft.Data.SqlClient.Internal.Logging.dll</code></td>
+<td>Microsoft.Data.SqlClient</td>
+<td>neu ab Microsoft.Data.SqlClient 7</td>
+</tr>
+<tr>
+<td><code>SQLite.Interop.dll</code></td>
+<td>System.Data.SQLite</td>
+<td>native Bibliothek, wird von <code>System.Data.SQLite.dll</code> benötigt</td>
+</tr>
+</tbody>
+</table>
 <h3 id="sql-server">SQL Server</h3>
 <p>Binärspalten (Bilder, Dateien) wurden von FS bislang immer als veralteter Typ <code>image</code> neu angelegt.
 Der <code>image</code> Datentyp ist seit 2006 deprecated.</p>

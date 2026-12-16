@@ -111,6 +111,15 @@ Im ProviderConnectionString werden aber nur Schlüsselworte erlaubt, die vom Pro
 Schlüsselwerte werden Case-Insensitiv ausgewertet.</p>
 </dd>
     </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="FS.DataClient.FrameworkDataTransactionRolledBackException.html">FrameworkDataTransactionRolledBackException</a></dt>
+      <dd><p>Beschreibt einen vorangegangenen Rollback einer Transaktionskette: Zeitpunkt und Callstack des Rollbacks
+stehen in der Meldung, die Exception, die zum Rollback geführt hat, ist (falls bekannt) die InnerException.
+Wird nicht selbst geworfen, sondern als InnerException an die <span class="xref">FS.DataClient.FrameworkDataTransactionException</span>
+gehängt, die beim Weiterarbeiten auf der zurückgerollten Transaktionskette entsteht. Dadurch erscheinen
+die Informationen überall dort, wo die Exception vollständig (mit InnerExceptions) protokolliert wird.</p>
+</dd>
+    </dl>
 
 
 </article>

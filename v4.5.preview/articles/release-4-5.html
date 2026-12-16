@@ -87,6 +87,32 @@
         <article data-uid="">
 <h1 id="release-information-framework-studio-45">Release-Information Framework Studio 4.5</h1>
 
+<h2 id="4548-08012027">4.5.48 (08.01.2027)</h2>
+<p>Die Auslieferung umfasst die folgenden Pakete:</p>
+<ul>
+<li>FS_4.5.48_Setup_x64</li>
+</ul>
+<p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
+<h3 id="updates">Updates</h3>
+<ul>
+<li><p>Die Bibliothek <code>Microsoft.AspNetCore.Mvc.NewtonsoftJson</code> im Reporting-Broker wurde von Version 10.0.14 auf Version 10.0.16 aktualisiert.
+Damit ist die Sicherheitslücke <a href="https://github.com/advisories/GHSA-ffhp-5cmr-mj35">GHSA-ffhp-5cmr-mj35</a> behoben.</p>
+</li>
+<li><p>Damit Anwendungen MailKit/MimeKit ab Version 4.18 nutzen können, wurden folgende Bibliotheken aktualisiert bzw. neu aufgenommen:</p>
+<ul>
+<li><code>BouncyCastle.Cryptography</code> 2.7.0 (neu)</li>
+<li><code>Microsoft.Bcl.AsyncInterfaces</code> 10.0.0 (bisher 9.0.0)</li>
+<li><code>System.Buffers</code> 4.6.1</li>
+<li><code>System.Formats.Asn1</code> 10.0.13 (neu)</li>
+<li><code>System.Memory</code> 4.6.3 (bisher 4.6.0)</li>
+<li><code>System.Numerics.Vectors</code> 4.6.1</li>
+<li><code>System.Runtime.CompilerServices.Unsafe</code> 6.1.2 (bisher 6.1.0)</li>
+<li><code>System.Threading.Tasks.Extensions</code> 4.6.3 (bisher 4.5.4)</li>
+</ul>
+</li>
+<li><p><code>System.ValueTuple.dll</code> wird nicht mehr mit Framework Studio ausgeliefert, da <code>System.ValueTuple</code> Bestandteil von .NET Framework 4.8 ist.</p>
+</li>
+</ul>
 <h2 id="4547-04122026">4.5.47 (04.12.2026)</h2>
 <p>Die Auslieferung umfasst die folgenden Pakete:</p>
 <ul>
@@ -94,7 +120,23 @@
 <li>FSCL_4.5.46_Fix_1_Setup_x64</li>
 </ul>
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
-<h4 id="updates">Updates</h4>
+<h4 id="erweiterte-referenz-prüfung-für-ressourcen">Erweiterte Referenz-Prüfung für Ressourcen</h4>
+<p>Die <a href="../doc/resources/reference-check.html">Referenz-Prüfung für Ressourcen</a> prüft zusätzlich auf folgende Situationen:</p>
+<ul>
+<li>Eine Ressource wird mit derselben Version bereits durch Framework Studio eingebunden.
+Die Ressource ist überflüssig und sollte gelöscht werden.
+Sonst überschreibt sie eine neuere Version, sobald Framework Studio diese Assembly aktualisiert.</li>
+<li>Eine Assembly, die von anderen Assemblies referenziert wird, wurde nicht gefunden.</li>
+</ul>
+<p>Alle Warnungen der Referenz-Prüfung werden nicht mehr als <code>#warning</code>, sondern als Kommentar (<code>// Warning: ...</code>) in den generierten Ressourcen-Code geschrieben.
+Im Package entstehen dadurch keine zusätzlichen Compiler-Warnings.
+Die Hinweise finden sich im generierten Code für <code>Resources</code> im Namespace <code>FSGeneral.DBTables</code>.</p>
+<div class="IMPORTANT">
+<h5>Important</h5>
+<p>Ab Framework Studio 4.7 werden Versions-Konflikte bei Ressourcen als Error behandelt.
+Es wird empfohlen, die gemeldeten Ressourcen bereits jetzt zu aktualisieren bzw. überflüssige Ressourcen zu löschen.</p>
+</div>
+<h4 id="updates-1">Updates</h4>
 <ul>
 <li>Die OWIN-Bibliotheken (<code>Microsoft.Owin.*</code>) wurden von Version 4.1.1 bzw. 4.0.1 auf Version 4.2.2 aktualisiert.
 Damit ist die Sicherheitslücke <a href="https://github.com/advisories/GHSA-3rq8-h3gj-r5c6">CVE-2022-29117</a> (Denial of Service) behoben.
@@ -174,7 +216,7 @@ Option<code>Virtuelle Tastatur einblenden</code> geht nicht.</p>
 <ul>
 <li><a href="../doc/ide/tools-menu.html#code-snippets-editor">Code Snippets</a> können jetzt auch im SR bearbeitet werden.</li>
 </ul>
-<h4 id="updates-1">Updates</h4>
+<h4 id="updates-2">Updates</h4>
 <ul>
 <li><p>Angular wurde auf die Version 22.2.3 aktualisiert. Das betrifft folgende Systeme:</p>
 <ul>
@@ -252,7 +294,7 @@ eine <code>System.ArgumentException: Illegal characters in path</code> aus.</p>
 <li>FS4.5.44_AuthService</li>
 </ul>
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
-<h4 id="updates-2">Updates</h4>
+<h4 id="updates-3">Updates</h4>
 <ul>
 <li>Angular wurde aktualisiert. Das betrifft folgende Systeme:
 <ul>
@@ -293,7 +335,7 @@ Sonderzeichen enthalten, werden nicht oder nicht korrekt gefunden.</p>
 <li>FS4.5.43_PrintService</li>
 </ul>
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
-<h4 id="updates-3">Updates</h4>
+<h4 id="updates-4">Updates</h4>
 <ul>
 <li>Das CefSharp Browser-Control in der IDE wurde auf Version 149.0.60 upgedatet.</li>
 <li>DevExpress wurde auf Version 25.2.5 upgedated.</li>
@@ -331,7 +373,7 @@ sodass die Werte logisch falsch abgespeichert werden.</p>
 <li>FS4.5.42_PrintService</li>
 </ul>
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
-<h4 id="updates-4">Updates</h4>
+<h4 id="updates-5">Updates</h4>
 <ul>
 <li>Die PBE wurde aktualisiert. Denken Sie daran diese Änderung in Ihre außerhalb von FS positionierten PBEs zu übernehmen.</li>
 <li>Der HTML Client und die dazugehörige Mobile Client App wurden auf die Version 1.0.64 aktualisiert.</li>
@@ -377,7 +419,7 @@ Mit dem Publish der Application wird die neue Version automatisch auf alle Clien
 <li>FS_4.5.40_Setup_x64</li>
 </ul>
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
-<h4 id="updates-5">Updates</h4>
+<h4 id="updates-6">Updates</h4>
 <ul>
 <li>Angular wurde aktualisiert. Das betrifft folgende Systeme:
 <ul>
@@ -399,7 +441,7 @@ Mit dem Publish der Application wird die neue Version automatisch auf alle Clien
 <li>FS4.5.39_PrintService</li>
 </ul>
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
-<h4 id="updates-6">Updates</h4>
+<h4 id="updates-7">Updates</h4>
 <ul>
 <li>DevExpress wurde aufgrund des folgenden Fehlers <a href="https://supportcenter.devexpress.com/ticket/details/t1314510/web-report-designer-report-explorer-drag-drop-functionality-works-incorrectly-with">&quot;Web Report Designer Report Explorer - Drag &amp; drop functionality works incorrectly with XRSubband&quot;</a> auf Version 25.2.3 upgedated.</li>
 <li>Das CefSharp Browser-Control in der IDE wurde auf Version 145.0.260 upgedatet.</li>
@@ -446,7 +488,7 @@ Dieser enthält das Update 482 der <a href="../doc/fsclientlauncher/fsclientlaun
 bei FrameworkSystems.FSClientLauncher.Services.LaunchService.StartClient(ApiJarDownload brokerInfo)
 bei FrameworkSystems.FSClientLauncher.Services.LaunchService.&lt;Launch&gt;d__10.MoveNext()
 </code></pre>
-<h4 id="updates-7">Updates</h4>
+<h4 id="updates-8">Updates</h4>
 <ul>
 <li>Die in FS enthaltene C++ Runtime wurde auf die Version 14.50 aktualisiert.</li>
 </ul>
@@ -485,7 +527,7 @@ Wir vermuten aber, dass Firewall, VirenScanner oder andere Sicherheitsinfrastruk
 <p>Wir haben nun einen Retry Mechanismus eingebaut, welcher verlorene Requests erneut an den Broker sendet. Es werden maximal drei Request-Retries ausgeführt.</p>
 <p>Dieser wird in der FS Client Launcher Console wie folgt angegeben:
 &quot;Invalid RequestCounter: X expected: Y. The request for this progress got probably lost. Retry request.&quot;</p>
-<h4 id="updates-8">Updates</h4>
+<h4 id="updates-9">Updates</h4>
 <ul>
 <li>Angular wurde auf die Version 20.3.16 aktualisiert.
 Das betrifft folgende Systeme:
@@ -552,7 +594,7 @@ Das entspricht Chromium 142.</p>
 <p>Dieses Release enthält <em>nur</em> Chromium Security-Updates, keine Änderungen von JxBrowser.</p>
 <p>Es sind keine besonderen Aktionen erforderlich.
 Mit dem Publish der Application wird die neue Version automatisch auf alle Clients verteilt.</p>
-<h4 id="updates-9">Updates</h4>
+<h4 id="updates-10">Updates</h4>
 <ul>
 <li>Angular wurde auf die Version 20.3.9 aktualisiert.
 Das betrifft folgende Systeme:
@@ -593,7 +635,7 @@ entsprechend überschrieben werden.</p>
 <li>FS4.5.34_PrintService</li>
 </ul>
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
-<h4 id="updates-10">Updates</h4>
+<h4 id="updates-11">Updates</h4>
 <ul>
 <li>DevExpress wurde auf Version 25.1.5 upgedated.</li>
 <li>Das CefSharp Browser-Control in der IDE wurde auf Version 138.0.170 upgedatet.</li>
@@ -662,7 +704,7 @@ des Compiles eine Fehlermeldung ausgegeben: <em>&quot;Error in Transfer Saved Co
 <p>Das Verhalten der MessageBox im HtmlClient/MobileClient unterschied sich bisher zum JavaClient.
 So war immer der letzte Button fokussiert und die Angabe des DefaultButtons hatte keine Auswirkung. Ersteres wurde an den JavaClient angepasst und letzteres wurde nun implementiert.
 Ist nun kein DefaultButton angegeben, wird der erste Button in der MessageBox fokussiert. Ist ein DefaultButton angegeben, wird dieser fokussiert.</p>
-<h4 id="updates-11">Updates</h4>
+<h4 id="updates-12">Updates</h4>
 <ul>
 <li>Das CefSharp Browser-Control in der IDE wurde auf Version 138.0.170 upgedatet.</li>
 </ul>
@@ -867,7 +909,7 @@ wird beim PackageMerge die Target-Dokumentation mit der Source-Dokumentation
 <li>FS4.5.28_PrintService</li>
 </ul>
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
-<h4 id="updates-12">Updates</h4>
+<h4 id="updates-13">Updates</h4>
 <ul>
 <li>Der HTML Client, die StartPage und das HelpSystem wurden auf Angular 19.2.6 upgedatet.</li>
 <li>Das CefSharp Browser-Control in der IDE wurde auf Version 135.0.170 upgedatet.</li>
@@ -975,7 +1017,7 @@ Die Anzahl der Sätze wird in einer Gruppierung ermittelt.</p>
 <li>FS4.5.25_PrintService</li>
 </ul>
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
-<h4 id="updates-13">Updates</h4>
+<h4 id="updates-14">Updates</h4>
 <ul>
 <li>DevExpress wurde auf die Version 24.2.3 aktualisiert.</li>
 <li>Der HTML Client wurde auf Angular 19.1.1 upgedatet.</li>
@@ -1094,7 +1136,7 @@ aufgerufen wird.</p>
 <li>FS_4.5.22_Setup_x64</li>
 </ul>
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
-<h4 id="updates-14">Updates</h4>
+<h4 id="updates-15">Updates</h4>
 <ul>
 <li>Der Monaco Code-Editor wurde auf Version 0.50.0 upgedatet.</li>
 <li>Das CefSharp Browser-Control in der IDE wurde auf Version 129.0.110 upgedatet.</li>
@@ -1154,7 +1196,7 @@ Code-Editor erst mit mehreren Tagen Verzögerung zieht.</p>
 <li>FS4.5.20_PrintService</li>
 </ul>
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
-<h4 id="updates-15">Updates</h4>
+<h4 id="updates-16">Updates</h4>
 <ul>
 <li>DevExpress wurde auf Version 24.1.4 upgedated.</li>
 </ul>
@@ -1394,7 +1436,7 @@ Service-Release-Modus befindet.</p>
 <li>FS4.5.16_PrintService</li>
 </ul>
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
-<h4 id="updates-16">Updates</h4>
+<h4 id="updates-17">Updates</h4>
 <ul>
 <li>DevExpress wurde auf Version 23.2.5 upgedated.</li>
 <li>Es gibt einen neuen <a href="frequently-asked-questions.html">FAQ</a> Bereich in unserer Online-Dokumentation. Hier werden wir laufend Themen ergänzen.</li>
@@ -1510,7 +1552,7 @@ Zeichen &quot;[&quot;, &quot;]&quot; oder &quot;\&quot; enthält.</p>
 <li>FS4.5.14_PrintService</li>
 </ul>
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
-<h4 id="updates-17">Updates</h4>
+<h4 id="updates-18">Updates</h4>
 <ul>
 <li>DevExpress wurde auf Version 23.2.3 upgedated.</li>
 <li>Der Monaco Code-Editor wurde auf Version 0.44.0 upgedated.</li>
@@ -1548,7 +1590,7 @@ SR-Methode ein Leerzeichen enthalten ist.</p>
 <li>FS4.5.13_AuthService</li>
 </ul>
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
-<h4 id="updates-18">Updates</h4>
+<h4 id="updates-19">Updates</h4>
 <ul>
 <li>Der HTML Client wurde auf Angular 17.1.1 upgedated</li>
 </ul>
@@ -1589,7 +1631,7 @@ und DocML nutzen fälschlicherweise immer die Standardwerte.</p>
 <li>FS4.5.12_PrintService</li>
 </ul>
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
-<h4 id="updates-19">Updates</h4>
+<h4 id="updates-20">Updates</h4>
 <ul>
 <li>DevExpress wurde auf Version 23.1.6 upgedated.</li>
 <li>Die Bibliothek Oracle.ManagedDataAccess wurde von Version 21.8.0 auf die neuste Version 21.12.0 aktualisiert.</li>
@@ -1720,7 +1762,7 @@ wenn er gecustomized wurde.</p>
 <li>FS4.5.8_PrintService</li>
 </ul>
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
-<h4 id="updates-20">Updates</h4>
+<h4 id="updates-21">Updates</h4>
 <ul>
 <li>DevExpress wurde auf Version 23.1.4 upgedated.</li>
 <li>Der HTML Client wurde auf Angular 16.2 upgedated. Das Scrolling bei vielen offenen Forms wurde im Browser und auf Tablets verbessert.</li>
@@ -1848,7 +1890,7 @@ Aus diesem Grund müssen wir den <strong>IDE-Support für Windows Server 2012 ei
 <p>Die Chromium Runtime wird von den neuen <a href="#neue-code-editoren-auf-basis-von-monaco">Code-Editoren</a>, verwendet.</p>
 </div>
 <p>Als Application-Server kann weiterhin der Windows Server 2012 verwendet werden. Der Publish muss aber mit einem Publish2Go-Paket erfolgen, welches auf einem anderen Rechner mit der IDE bzw. den Package-Manager erstellt wurde.</p>
-<h4 id="updates-21">Updates</h4>
+<h4 id="updates-22">Updates</h4>
 <ul>
 <li><p>DevExpress wurde auf Version 22.2.6 upgedated</p>
 <p>Korrigierte Fehler von DevExpress:</p>
@@ -2011,7 +2053,7 @@ Position der Sub-Report platziert ist.</p>
 </li>
 </ul>
 <h2 id="454-28042023">4.5.4 (28.04.2023)</h2>
-<h4 id="updates-22">Updates</h4>
+<h4 id="updates-23">Updates</h4>
 <ul>
 <li>DevExpress wurde auf Version 22.2.4 upgedated</li>
 </ul>

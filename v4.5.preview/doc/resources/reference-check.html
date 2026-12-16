@@ -95,22 +95,23 @@
 </ul>
 <p>Weitere Referenzen können als DLL-Datei mittels <a href="resources.html">Ressource</a> im <code>bin</code>-Ordner eingebunden werden.
 Diese Ressourcen können Konflikte verursachen, wenn sie z.B. FrameworkStudio - Referenzen überschreiben.</p>
-<p>Deshalb wird beim Compile der Ressources eine Referenz-Prüfung durchgeführt und gefundene Konflikte und Unstimmigkeiten als <code>#error</code> oder <code>#warning</code> ausgegeben.</p>
+<p>Deshalb wird beim Compile der Ressources eine Referenz-Prüfung durchgeführt und gefundene Konflikte und Unstimmigkeiten als Kommentar (<code>// Warning: ...</code>) in den generierten Ressourcen-Code geschrieben.
+Dadurch entstehen im Package keine zusätzlichen Compiler-Warnings, die Informationen über sich überschneidende oder fehlende Referenzen stehen aber trotzdem zur Verfügung.</p>
 <pre><code class="lang-csharp">// Reference Check Results: Resource
-#warning Resource 'My.Assembly.Ressource' with lower version 1.0.1.2 overrides FrameworkStudio Reference with higher version 2.0.0.0 (see ...)
+// Warning: Resource | Resource 'My.Assembly.Ressource' with lower version 1.0.1.2 overrides FrameworkStudio Reference with higher version 2.0.0.0 (see ...)
 </code></pre>
 <p>Sobald Ressourcen mit einer spezifischen Architektur (32-Bit oder 64-Bit) vorhanden sind, wird pro Architektur eine vollständige Prüfung durchgeführt.
 Das ist erforderlich, weil sich die Versionen und Referenzen dieser Assemblies unterscheiden könnten.
-Dadurch werden Errors und Warnungen ggf. mehrmals ausgegeben:</p>
+Dadurch werden Warnungen ggf. mehrmals ausgegeben:</p>
 <pre><code class="lang-csharp">// Reference Check Results: Resource (64 Bit)
-#warning Resource (64 Bit) | Resource 'My.Assembly.Ressource' with lower version 1.0.1.2 overrides FrameworkStudio Reference with higher version 2.0.0.0 (see ...)
+// Warning: Resource (64 Bit) | Resource 'My.Assembly.Ressource' with lower version 1.0.1.2 overrides FrameworkStudio Reference with higher version 2.0.0.0 (see ...)
 ...
 // Reference Check Results:  Resource (32 Bit)
-#warning Resource (32 Bit) | Resource 'My.Assembly.Ressource' with lower version 1.0.1.2 overrides FrameworkStudio Reference with higher version 2.0.0.0 (see ...)
+// Warning: Resource (32 Bit) | Resource 'My.Assembly.Ressource' with lower version 1.0.1.2 overrides FrameworkStudio Reference with higher version 2.0.0.0 (see ...)
 </code></pre>
 <p>Neben den Konflikten werden die Details der Referenz-Prüfung als Kommentar in den Code generiert.
 Wenn Probleme auftreten, lässt sich so auf einfache Weise recherchieren, wie diese zustande kommen.</p>
-<p>Treten keine Warnings oder Errors auf, kann man sich diesen Code auch manuell anzeigen lassen. Dazu muss im Namespace <code>FSGeneral.DBTables</code> der generierte Code für <code>Resources</code> angezeigt werden.</p>
+<p>Um die Warnungen und Details einzusehen, muss im Namespace <code>FSGeneral.DBTables</code> der generierte Code für <code>Resources</code> angezeigt werden.</p>
 <pre><code class="lang-csharp">// Reference Details: Resources (64 Bit)
 //
 // - Accessibility 4.0.0.0 (ReferencedAssemblies)
@@ -138,22 +139,43 @@ Dabei handelt es sich um eigene Assemblies und von Framework Studio verwendete N
 </ul>
 <p>Unterhalb der Assembly werden jeweils die erwarteten Referenzen mit der jeweils erwarteten Version aufgelistet.
 Diese Versionen dienen als Basis für die Prüfung der Versionen der tatsächlich verfügbaren Assemblies.</p>
-<h2 id="warnings">Warnings</h2>
-<p>Die folgende Warnung kann beim Compile ausgegeben werden:</p>
+<h2 id="warnungen">Warnungen</h2>
+<p>Die folgenden Warnungen können als Kommentar im generierten Code ausgegeben werden:</p>
 <ul>
 <li>
-<pre><code class="lang-csharp">#warning Resource | Resource 'My.Assembly.Ressource' with lower version 1.0.1.2 overrides FrameworkStudio Reference with higher version 2.0.0.0 (see ...)
+<pre><code class="lang-csharp">// Warning: Resource | Resource 'My.Assembly.Ressource' with lower version 1.0.1.2 overrides FrameworkStudio Reference with higher version 2.0.0.0 (see ...)
 </code></pre>
 <p>Die eingebundene Ressource überschreibt eine bereits von Framework Studio bereitgestellt Assembly mit einer kleineren Version.
 Dadurch funktionieren Binding-Redirects nicht mehr korrekt und es kann zur Laufzeit zu Exceptions kommen.</p>
 </li>
+<li>
+<pre><code class="lang-csharp">// Warning: Resource | Resource 'My.Assembly.Ressource' with version 1.0.1.2 is too low. References from other assemblies requires Version up to 2.0.0.0 (see ...)
+</code></pre>
+<p>Die gefundene Assembly hat eine zu kleine Version.
+Es gibt in anderen Assemblies Referenzen, die eine höhere Version erwarten.
+Wenn es sich dabei um eine Ressource handelt, dann sollte diese aktualisiert werden.</p>
+</li>
+<li>
+<pre><code class="lang-csharp">// Warning: Resource | Resource 'My.Assembly.Ressource' with version 2.0.0.0 is already referenced via FrameworkStudio. The Resource may be deleted (see ...)
+</code></pre>
+<p>Die eingebundene Ressource wird mit derselben Version bereits eingebunden - z.B. durch Framework Studio oder ReferencedAssemblies.
+Die Ressource sollte deshalb gelöscht werden.</p>
+<p>Aktuell ist das kein Problem.
+Wenn aber zu einem späteren Zeitpunkt Framework Studio eine neuere Version einbindet, dann überschreibt die Ressource diese mit einer kleineren Version.</p>
+<p>Wird die Assembly auf dem Entwicklungsrechner nur im Global Assembly Cache gefunden, erscheint diese Warnung nicht:
+Dass die Assembly auch auf dem Broker im Global Assembly Cache vorhanden ist, ist nicht sichergestellt.</p>
+</li>
+<li>
+<pre><code class="lang-csharp">// Warning: Resource | Referenced Assembly 'My.Assembly.Ressource' not found! References from other assemblies requires Version up to 2.0.0.0. (see ...)
+</code></pre>
+<p>Eine Assembly, welche als Referenz von anderen Assemblies erwartet wird, wurde nicht gefunden.
+Ggf. muss diese Assembly als Ressource eingebunden werden, oder es muss eine Drittsoftware installiert werden, die diese Assembly im Global Assembly Cache registriert.</p>
+</li>
 </ul>
 <div class="NOTE">
 <h5>Note</h5>
-<p>Das ist aktuell die einzige Warning, weil diese Situation in der Praxis schon zu Fehlern geführt hat.
-Es wird empfohlen, die entsprechende Ressource im Service-Release durch eine passende Version zu ersetzen.</p>
-<p>Ab Framework Studio 4.7 wird die Prüfung erweitert.
-Dieser Versions-Konflikt wird dann als Error behandelt und es gibt weitere Warnungen.</p>
+<p>Es wird empfohlen, die entsprechenden Ressourcen im Service-Release durch passende Versionen zu ersetzen bzw. überflüssige Ressourcen zu löschen.</p>
+<p>Ab Framework Studio 4.7 werden die Versions-Konflikte (zu kleine Version) als Error behandelt.</p>
 </div>
 
 </article>

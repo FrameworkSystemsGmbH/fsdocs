@@ -204,12 +204,27 @@ Indizes lassen sich nur dann verwalten, wenn es sich bei der Tabelle nicht um ei
 <p>Wird eine DBTable mit der Checkbox View gekennzeichnet, dann muss auf der Registerkarte View ein SQL-Statement für die View-Definition angegeben werden.
 Die View-Definition wird beim automatischen Datenbank-Update abgegelichen und der View ggf. angepasst.</p>
 <p><img src="media/registerkarte-view.png" alt="registerkarte-view.png"></p>
-<p>Das Statement wird in Framework-Studio-Syntax formuliert (<a href="../sql/syntax.html">SQL-Syntax</a>).</p>
+<p>Das Statement wird in Framework-Studio-Syntax formuliert und nicht in der Syntax der Ziel-Datenbank. Framework Studio übersetzt es für die jeweilige Datenbank (<a href="../sql/syntax.html">SQL-Syntax</a>, <a href="../sql/grammatik.html">Grammatik</a>).</p>
+<div class="IMPORTANT">
+<h5>Important</h5>
+<p>Wird ein Statement aus einer Datenbank übernommen, muss es ggf. angepasst werden.
+Insbesondere sind Bezeichner in doppelten Anführungszeichen (<code>&quot;SPALTE&quot;</code>) oder Backticks (<code>`SPALTE`</code>) nicht zulässig.
+Stattdessen wird <code>SPALTE</code> oder <code>[SPALTE]</code> geschrieben.</p>
+</div>
+<p>Seit Framework Studio 4.8 führen ungültige Zeichen zu einem Fehler, früher wurden sie ignoriert (<a href="../../articles/neuheiten-4-8.html#sql-parser-abgesichert">SQL-Parser abgesichert</a>). Deshalb kann auch eine View-Definition betroffen sein, die lange nicht geändert wurde.</p>
 <p>Die Bezeichnungen der Ergebnis-Spalten werden aus dem Select-Statement ermittelt.
 Aus diesem Grund muss ggf. ein Spalten-Alias angegeben werden - z.B. bei berechneten Spalten und wenn die Bezeichnung von der Tabellen-Spalte abweichen soll.</p>
 <p>Es ist zwingend zu beachten, dass alle in der <a href="#registerkarte-columns">Registerkarte Columns</a> definierten Spalten in der View-Definition enthalten sind.</p>
 <p>Die View-Definition kann im <a href="../package-manager/packages.html#customizing">Customzing-Package</a> überschrieben werden.</p>
 <p>Mit dem Link Preview Select öffnet sich die <a href="#sql-statement-preview">Sql Statement Preview</a>. Damit kann das Statement gestestet werden.</p>
+<h4 id="fehler-fserr1065-beim-kompilieren">Fehler FSErr[1065] beim Kompilieren</h4>
+<p>Kann die View-Definition nicht gelesen werden, meldet der Compiler <code>FSErr[1065] Error in view select statement</code>.
+Die Ursache steht als Kommentar direkt unter dem Fehler im generierten Code. Dieser liegt im Compile-Verzeichnis in der Datei <code>src\FSGeneral.DBTables_DBT.dll.cs</code>.</p>
+<p>Die Fehlerstelle ist im Statement mit <code>###&gt; E R R O R &lt;###</code> markiert. Beispiel für <code>SELECT &quot;SPALTE&quot; FROM Tabelle</code>:</p>
+<pre><code class="lang-text">Sql Parser Error: Unexpected character.
+...: SELECT   ###&gt; E R R O R &lt;###  &quot;SPALTE&quot; FROM Tabelle
+</code></pre>
+<p>Alternativ zeigt die <a href="#sql-statement-preview">Sql Statement Preview</a> den Fehler auf der Registerkarte <strong>Converted Statement</strong> an.</p>
 <h2 id="registerkarte-description">Registerkarte Description</h2>
 <p>In dem Textfeld der Registerkarte können allgemeine Informationen zu dieser Tabelle hinterlegt werden.</p>
 <h2 id="sql-statement-preview">Sql Statement Preview</h2>

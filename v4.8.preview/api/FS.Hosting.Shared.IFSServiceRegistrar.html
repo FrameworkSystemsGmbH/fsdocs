@@ -117,6 +117,18 @@ die den IFSServiceRegistrar implementieren, sammelt und deren <a class="xref" hr
 
 
 
+  <h2 id="FS_Hosting_Shared_IFSServiceRegistrar_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>
+Das Interface muss im Feld Interfaces der ModularComponent selbst eingetragen sein. Die ModularComponent benötigt einen öffentlichen,
+parameterlosen Konstruktor und den CompileStep Interface, Service oder Component. Bei RestService und UnitTest wird sie
+nicht eingesammelt (Warnung FSWarn[2057]). Bei einem neuen Registrar muss der CompileStep GlobalObjects kompiliert werden.
+</p>
+<p>
+Reihenfolge: zuerst die Services von Framework Studio, dann die Registrare des Basis-Packages, dann die des
+Customizing-Packages; innerhalb eines Packages alphabetisch nach FullName. Bei mehrfacher Registrierung eines Services
+liefert GetService die zuletzt registrierte Implementierung, GetServices liefert alle.
+</p>
+</div>
 
   <h2 class="section" id="methods">Methods
 </h2>

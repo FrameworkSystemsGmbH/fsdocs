@@ -105,7 +105,7 @@ Bei <em>Modular Component (UnitTest)</em> wird der Compile Step mit &quot;UnitTe
 <p><img src="media/%C3%BCbersichtModCompsGeneralTab.png" alt="UI der Modular Component Typen"></p>
 <h4 id="compile-step">Compile Step</h4>
 <p>Es kann der <strong>Compile Step</strong>, wie bei CodeFiles, definiert werden. Dies entscheidet in welche DLL die Modular Component kompiliert wird.</p>
-<p>Zur Auswahl stehen: Interface, Component, Service, UnitTest.</p>
+<p>Zur Auswahl stehen: Interface, Component, Service, RestService, UnitTest.</p>
 <p>Der Compile Step kann im Customizing nicht verändert werden.</p>
 <h4 id="attribute">Attribute</h4>
 <p>An der Klasse, dem Interface, an Properties und Methoden können <strong>Attribute</strong> angegeben werden.</p>
@@ -198,6 +198,23 @@ Dadurch werden die erbenden Klassen dazu verpflichtet, das Property zu implement
 <p>Abstrakte Methoden erhalten keinen Methodenbody. Es können in der Customization einer ModularComponent keine neuen abstract Methods angelegt werden.</p>
 <p>Das Methoden-Kontextmenü wurde entsprechend erweitert.</p>
 <p><img src="media/method-override.png" alt="Method Kontextmenü"></p>
+<h5 id="constructor">Constructor</h5>
+<p>Mit dem Command <strong>New / Constructor</strong> wird ein Konstruktor angelegt.
+Wird die Modular Component über <a href="../konzepte/dependency-injection.html">Dependency Injection</a> erzeugt, werden die benötigten Services als Parameter des Konstruktors angegeben:</p>
+<pre><code class="lang-csharp">public MyService(FullName.IMyRepository repository)
+</code></pre>
+<p>Im UseCode wird jeder deklarierte Konstruktor generiert und mit <code>: base(...)</code> an den Package-Code weitergeleitet.
+Das gilt auch für die <code>public</code> und <code>protected</code> Konstruktoren aus der Basis.</p>
+<p>Sobald ein Konstruktor mit Parametern vorhanden ist, gibt es keinen automatischen parameterlosen Konstruktor mehr.
+Wird er zusätzlich benötigt, muss er ausdrücklich angelegt werden.
+Ist er bereits in der Basis ausdrücklich deklariert, wird er von dort übernommen.</p>
+<p>Bei mehreren Konstruktoren verwendet der DI-Container denjenigen mit den meisten Parametern, die er auflösen kann.
+Kann er keinen Konstruktor verwenden, weil eine Registrierung fehlt, wird eine <code>InvalidOperationException</code> geworfen.</p>
+<div class="WARNING">
+<h5>Warning</h5>
+<p>Gibt es zusätzlich einen öffentlichen parameterlosen Konstruktor - auch aus der Basis -, wird bei einer fehlenden Registrierung dieser verwendet - ohne Fehlermeldung.
+Die Services sind dann nicht gesetzt.</p>
+</div>
 <h5 id="besonderheit-testmethod">Besonderheit TestMethod</h5>
 <p>Beim Typen UnitTest gibt es im Bereich der Methods das spezielle TestMethod-Command.
 Dieses Command fügt automatisch das Attribute &quot;[TestMethod]&quot; hinzu. TestMethods sind nicht virtual.</p>

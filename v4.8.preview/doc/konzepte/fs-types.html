@@ -204,6 +204,117 @@ if (!this.oOrder.oCustomer.sCompany1.IsNull)
 // neuer Weg:
 if (this.oOrder.oCustomer.sCompany1.HasValue)
 </code></pre>
+<h3 id="vergleiche-mit-null-werten">Vergleiche mit Null-Werten</h3>
+<p>Die Vergleichsoperatoren können auch verwendet werden, wenn ein Wert Null ist. Es wird keine Exception geworfen, das Ergebnis ist aber nicht immer das erwartete.</p>
+<p><strong>Zahlen</strong> (FSint, FSlong, FSshort, FSdecimal, FSdouble, FSfloat): Null ist nicht gleich 0, sondern wird <strong>zwischen den negativen Zahlen und 0</strong> eingeordnet.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Vergleich</th>
+<th style="text-align: left;">x ist Null</th>
+<th style="text-align: left;">Bemerkung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>x == 0</code></td>
+<td style="text-align: left;">false</td>
+<td style="text-align: left;">Null ist nicht gleich 0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>x != 0</code></td>
+<td style="text-align: left;">true</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>x &lt; 0</code>, <code>x &lt;= 0</code></td>
+<td style="text-align: left;"><strong>true</strong></td>
+<td style="text-align: left;">obwohl kein negativer Wert vorliegt</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>x &gt; 0</code>, <code>x &gt;= 0</code></td>
+<td style="text-align: left;">false</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>x &lt; 1</code>, <code>x &lt;= 1</code></td>
+<td style="text-align: left;">true</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>x &gt; -1</code>, <code>x &gt;= -1</code></td>
+<td style="text-align: left;">true</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>x &lt; -1</code>, <code>x &lt;= -1</code></td>
+<td style="text-align: left;">false</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<div class="WARNING">
+<h5>Warning</h5>
+<p>Die Tabelle gilt nur, wenn der .NET-Wert implizit in den FS-Datentyp konvertiert werden kann, z.B. FSint mit <code>int</code> oder FSlong mit <code>int</code> und <code>long</code>.
+Hat der .NET-Wert einen größeren Typ, vergleicht C# die .NET-Werte. Für Null wird dann der Null-Value 0 verwendet und Null verhält sich wie 0:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Vergleich</th>
+<th style="text-align: left;">x ist Null</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">FSint: <code>x == 0L</code>, <code>x == 0m</code></td>
+<td style="text-align: left;"><strong>true</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">FSint: <code>x &lt; 0L</code></td>
+<td style="text-align: left;"><strong>false</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">FSshort: <code>x == i</code> (<code>int</code>-Variable mit Wert 0)</td>
+<td style="text-align: left;"><strong>true</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">FSlong: <code>x == 0m</code></td>
+<td style="text-align: left;"><strong>true</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">FSfloat: <code>x == 0.0</code> (<code>double</code>)</td>
+<td style="text-align: left;"><strong>true</strong></td>
+</tr>
+</tbody>
+</table>
+<p>In diesen Fällen muss Null mit <a href="#isnull-property">IsNull</a> oder <a href="#hasvalue-property">HasValue</a> geprüft werden.</p>
+</div>
+<p><strong>FSDateTime</strong>: Null ist kleiner als jedes Datum. <code>x &lt; datum</code> und <code>x &lt;= datum</code> ergeben true, <code>x &gt; datum</code> und <code>x &gt;= datum</code> ergeben false.</p>
+<p><strong>Beide Werte sind Null</strong> (Zahlen und FSDateTime): <code>==</code>, <code>&lt;=</code> und <code>&gt;=</code> ergeben true, <code>!=</code>, <code>&lt;</code> und <code>&gt;</code> ergeben false.</p>
+<p>Abweichungen bei den übrigen Datentypen:</p>
+<ul>
+<li><strong>FSstring</strong>: Null und der Leerstring sind gleich. <code>x == &quot;&quot;</code> ergibt bei Null true. Bei <code>&lt;</code> und <code>&gt;</code> wird Null wie ein Leerstring verglichen.</li>
+<li><strong>FSbool</strong>: Null ist weder gleich <code>true</code> noch gleich <code>false</code>. Die Operatoren <code>&lt;</code> und <code>&gt;</code> gibt es nicht.</li>
+<li><strong>FSbyte</strong>: <code>==</code> und <code>!=</code> unterscheiden beim Vergleich mit einem <code>byte</code> oder einer Konstanten wie <code>0</code> zwischen Null und 0, beim Vergleich mit einer <code>int</code>-Variablen dagegen nicht. Eigene Operatoren für <code>&lt;</code> und <code>&gt;</code> gibt es nicht. Beim Vergleich mit einer .NET-Zahl wird deshalb der Null-Value 0 verwendet, <code>x &lt; 0</code> ergibt bei Null also false.</li>
+</ul>
+<div class="TIP">
+<h5>Tip</h5>
+<p>Ist Null möglich, sollte die Prüfung ausdrücklich angegeben werden. Dann ist die Absicht im Code erkennbar.</p>
+</div>
+<pre><code class="lang-csharp">FSlong lngCustomerID = FSlong.Null;
+
+// Kein gültiger Kunde: Null oder kleiner als 1
+if (lngCustomerID.IsNull || lngCustomerID &lt; 1)
+{ … }
+
+// Gültiger Kunde
+if (lngCustomerID.HasValue &amp;&amp; lngCustomerID &gt; 0)
+{ … }
+
+// Negativer Wert: ohne HasValue wäre die Bedingung auch bei Null erfüllt
+if (lngCustomerID.HasValue &amp;&amp; lngCustomerID &lt; 0)
+{ … }
+</code></pre>
 <h3 id="fsdatetimenow">FSDateTime.Now</h3>
 <p>Statisches Property am Typ <a class="xref" href="../../api/FS.Hosting.Shared.Metadatatype.FSDateTime.html">FSDateTime</a>, welches das aktuelle System-Datum sekundengenau zurückgibt.</p>
 <p>Wenn man mit der Datenbank oder auch mit Benutzer-Eingaben arbeitet, werden in der Regel sekundengenaue Werte verarbeitet. Wenn man mit dem <code>System.DateTime.Now</code> arbeitet, erhält man einen um mehrere Zehnerpotenzen genaueren Wert. Bei Vergleichen mit Benutzereingaben weichen diese dann von <code>System.DateTime.Now</code> ab.</p>

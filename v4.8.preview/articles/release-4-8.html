@@ -96,6 +96,8 @@
 <p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
 <h4 id="updates">Updates</h4>
 <ul>
+<li>Die Bibliothek <code>Microsoft.AspNetCore.Mvc.NewtonsoftJson</code> im Reporting-Broker wurde von Version 8.0.7 auf Version 10.0.16 aktualisiert.
+Damit ist die Sicherheitslücke <a href="https://github.com/advisories/GHSA-ffhp-5cmr-mj35">GHSA-ffhp-5cmr-mj35</a> behoben.</li>
 <li>Im RuntimeSupervisor wurden folgende Bibliotheken aktualisiert:
 <ul>
 <li>DataTables auf 1.13.11</li>
@@ -104,6 +106,10 @@
 <li>Select2 und weitere nicht mehr benötigte Skripte wurden entfernt</li>
 </ul>
 </li>
+<li>Die Bibliothek <code>Microsoft.AspNetCore.Mvc.Formatters.Json</code> für die REST-Services wurde von Version 2.3.14 auf Version 2.3.15 aktualisiert.
+Damit ist die Sicherheitslücke <a href="https://github.com/advisories/GHSA-ffhp-5cmr-mj35">GHSA-ffhp-5cmr-mj35</a> behoben.</li>
+<li>Die Bibliothek <code>Microsoft.AspNetCore.Mvc</code> für die REST-Services wurde von Version 2.3.14 auf Version 2.3.15 aktualisiert.
+Damit ist die Sicherheitslücke <a href="https://github.com/advisories/GHSA-c35g-x539-955v">GHSA-c35g-x539-955v</a> behoben.</li>
 <li>Damit Anwendungen MailKit/MimeKit ab Version 4.18 nutzen können, wurden folgende Bibliotheken aktualisiert bzw. neu aufgenommen:
 <ul>
 <li><code>BouncyCastle.Cryptography</code> 2.7.0 (neu)</li>
@@ -113,12 +119,41 @@
 </ul>
 </li>
 <li><code>System.ValueTuple.dll</code> wird nicht mehr mit Framework Studio ausgeliefert, da <code>System.ValueTuple</code> Bestandteil von .NET Framework 4.8 ist.</li>
+<li>Angular wurde auf die Version 22.3.4 aktualisiert. Das betrifft folgende Systeme:
+<ul>
+<li>den in FS integrierten Code-Editor Monaco,</li>
+<li>das Dokumentations-System,</li>
+<li>die StartPage,</li>
+<li>und den HTMLClient.</li>
+</ul>
+</li>
+<li>Der HTML Client und die dazugehörige Mobile Client App wurden auf die Version 1.0.67 aktualisiert.</li>
+<li>Das <em>JxBrowser</em> Control für den Java-Client wurde von Version 9.6.0 auf Version 9.7.1 aktualisiert.
+Das entspricht Chromium 159. Release-Notes des Control-Herstellers: <a href="https://teamdev.com/jxbrowser/releases/2026/v9-7-1/">https://teamdev.com/jxbrowser/releases/2026/v9-7-1/</a></li>
+<li>Das CefSharp Browser-Control in der IDE wurde auf Version 158.0.70 upgedatet.</li>
 </ul>
 <h4 id="korrigierte-fehler">Korrigierte Fehler</h4>
 <ul>
-<li><p>2026120970 - <strong>Broker</strong>: REST-Endpunkte senden den ungültigen Header
-<code>Content-Encoding: utf-8</code>. Der Zeichensatz wird jetzt korrekt im
-<code>Content-Type</code> übertragen (<code>application/json; charset=utf-8</code>).</p>
+<li><p><strong>IDE</strong>: Beim Ändern eines Werts (z. B. <code>Name</code>) im
+Property Grid kann die IDE dauerhaft hängen bleiben, wenn der Wert durch
+Klick in den Code-Editor übernommen wird.</p>
+</li>
+<li><p>2026120880 - <strong>DataClient</strong>: <code>LoadCount</code> wirft die Ausnahme <code>Sql Parser Error: unexpected end of statement</code>, wenn die Bedingung einen mit
+<code>DB.SqlStringLike(pattern, args)</code> erzeugten LIKE-Vergleich enthält. <code>Load</code>
+und <code>GetFetchNext</code> liefern mit derselben Bedingung korrekte Ergebnisse.</p>
+</li>
+<li><p>2026120894 - <strong>DataClient</strong>: SQL-Kommentare, die <strong>nicht</strong> mit einem
+Zeilenumbruch enden, werfen eine <code>SqlLexerException(&quot;Unexpected end of statement ...&quot;)</code>.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Die Methode GetDBDifferences(DBConnectionDescription wanted,
+DBConnectionDescription real, DBAnalyzeOptions options) kann nun auch eine
+FrameworkException werfen.</p>
+</div>
+</li>
+<li><p>2026120970 - <strong>Services</strong>: Der REST-Endpunkt in den WCF-Services setzt ein
+ungültiges Header Content-Encoding: utf-8, anstatt das charset im
+Content-Type zu definieren.</p>
 </li>
 <li><p><strong>IDE</strong>: Beim Schließen eines Designers während einer Eingabe im
 Code-Editor Monaco kann die IDE hängen bleiben.</p>

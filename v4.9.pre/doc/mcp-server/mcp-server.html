@@ -98,9 +98,11 @@ Er implementiert das <a href="https://modelcontextprotocol.io/">Model Context Pr
 <ul>
 <li><strong>Elemente auflisten und lesen</strong> — Components, Forms, Services, Code Files, DB-Tabellen und alle weiteren FS-Elementtypen</li>
 <li><strong>Code inspizieren</strong> — den Quellcode einzelner Methoden und Member abrufen</li>
-<li><strong>Suchen</strong> — nach Namen, im Code inkl. Methodensignaturen (eingrenzbar nach Namespace und Elementtyp), nach Abhängigkeiten und in der Element-Dokumentation</li>
+<li><strong>Workflows nachvollziehen</strong> — Instanzen, Links mit Parameter-Zuordnung und Trigger eines Workflows lesen sowie ermitteln, welche Workflows auf ein Workflow-Event reagieren</li>
+<li><strong>Suchen</strong> — nach Namen, im Code inkl. Methodensignaturen und Get-/Set-Code von Properties (eingrenzbar nach Namespace und Elementtyp), nach den Verwendern eines Elements und in der Element-Dokumentation</li>
 <li><strong>Hilfe und API-Referenz nachschlagen</strong> — die FrameworkStudio-Hilfe passend zur IDE-Version durchsuchen und lesen sowie die veröffentlichte FS-API nachschlagen</li>
-<li><strong>Änderungshistorie abfragen</strong> — Versionsverlauf von Elementen und Methoden, Unterschiede zwischen Labels und den CheckIn-Verlauf</li>
+<li><strong>Namespace-Referenzen lesen</strong> — die eigenen und die beim Compile wirksamen Referenzen eines Namespaces</li>
+<li><strong>Änderungshistorie abfragen</strong> — Versionsverlauf von Elementen und Methoden über Labels und Customizing-Schichten hinweg, geänderte Methoden und Properties je Version, Unterschiede zwischen Labels und den CheckIn-Verlauf</li>
 </ul>
 <p>Eine Übersicht aller Tools mit ihren Parametern enthält das Kapitel <a href="tools.html">Tools</a>.</p>
 <h2 id="architektur">Architektur</h2>
@@ -132,7 +134,8 @@ Solange der Port nicht belegt ist, bleibt er für einen Benutzer immer gleich; d
 <div class="TIP">
 <h5>Tip</h5>
 <p>Der tatsächlich verwendete Port wird beim Start im <strong>Output-Fenster</strong> der IDE angezeigt.
-Musste auf einen anderen Port ausgewichen werden, steht dort zusätzlich eine Warnung.</p>
+Musste auf einen anderen Port ausgewichen werden, steht dort zusätzlich eine Warnung mit der neuen URL.
+Der Ausweich-Port wird nicht gespeichert: Ist der Wunsch-Port beim nächsten Start wieder frei, wird wieder er verwendet.</p>
 </div>
 <div class="IMPORTANT">
 <h5>Important</h5>
@@ -224,6 +227,8 @@ Die Tools stehen im Copilot-Chat im <strong>Agent</strong>-Modus zur Verfügung.
 <h2 id="einschränkungen">Einschränkungen</h2>
 <ul>
 <li>Der Server ist nur lokal erreichbar (<code>localhost</code>) — kein Zugriff von außen</li>
+<li>Nur Clients, die unter demselben Windows-Benutzer laufen wie die IDE, erhalten Zugriff (siehe <a href="#sicherheitshinweis">Sicherheitshinweis</a>)</li>
+<li>Browser-basierte Clients werden nicht unterstützt; der MCP Inspector funktioniert nur im CLI-Modus</li>
 <li>Pro IDE-Instanz und Nutzer läuft maximal ein MCP-Server</li>
 <li>Der Server arbeitet im Kontext des angemeldeten FS-Benutzers — Berechtigungen gelten wie in der IDE</li>
 <li>Die Verbindung zwischen MCP und KI-Assistent ist immer 1:1, das heißt, dass man nur mit einer FS-Instanz gleichzeitig über den MCP arbeiten kann.</li>
@@ -246,7 +251,11 @@ In der Code-Suche werden nur Member mit Code-Body durchsucht (Methoden, Konstruk
 <tbody>
 <tr>
 <td><strong>Code-Suche</strong></td>
-<td><code>fs_search_code</code> durchsucht Signatur und Rumpf der Component-, Form-, Service-, ModularComponent-, GlobalEvent-, ServiceContract- und ServiceHost-Methoden sowie die Member mit Code-Body von Code Files. Methoden ohne Rumpf und Text außerhalb von Membern (Typdeklarationen, Attribute auf Typebene) werden nicht durchsucht.</td>
+<td><code>fs_search_code</code> durchsucht Signatur und Rumpf der Component-, Form-, Service-, ModularComponent-, GlobalEvent-, ServiceContract- und ServiceHost-Methoden, den von Hand geschriebenen Get-/Set-Code der Properties von Components und Modular Components sowie die Member mit Code-Body von Code Files. Methoden ohne Rumpf, generierte Accessoren, Property-Namen, Properties von Data Contracts und Text außerhalb von Membern (Typdeklarationen, Attribute auf Typebene) werden nicht durchsucht.</td>
+</tr>
+<tr>
+<td><strong>Verwender-Suche</strong></td>
+<td><code>fs_search_dependencies</code> findet nur strukturelle Verweise, keine Verwendungen im Code. Ein leeres Ergebnis bedeutet nicht, dass ein Element unbenutzt ist, siehe <a href="tools.html#verwender-eines-elements">Verwender eines Elements</a>.</td>
 </tr>
 <tr>
 <td><strong>Hilfesuche</strong></td>
@@ -283,17 +292,42 @@ In der Code-Suche werden nur Member mit Code-Body durchsucht (Methoden, Konstruk
 </tbody>
 </table>
 <h2 id="sicherheitshinweis">Sicherheitshinweis</h2>
-<p>Der MCP-Server verfügt über <strong>keine Authentifizierung</strong>.
-Jeder Prozess auf der lokalen Maschine mit Zugriff auf den jeweiligen <code>localhost</code>-Port erhält uneingeschränkten Lesezugriff auf alle Repository-Daten — einschließlich Methoden-Quellcode und Datenbankschema.</p>
-<p>Das ist für ein lokales Entwickler-Tool bewusst so gestaltet. Daraus folgt:</p>
+<p>Der MCP-Server ist nur über <code>localhost</code> erreichbar und nimmt nur Anfragen von Clients an, die unter <strong>demselben Windows-Benutzer</strong> laufen wie die IDE.
+Eine zusätzliche Anmeldung, ein Token oder ein Header in der Client-Konfiguration ist dafür nicht nötig.</p>
+<p>Damit haben auf gemeinsam genutzten Rechnern (z.B. Terminalservern) andere angemeldete Benutzer keinen Zugriff auf den MCP-Server der eigenen IDE.
+Umgekehrt weist die IDE eines anderen Benutzers den eigenen Client ab, falls sie zufällig den eigenen Port belegt.</p>
+<p>Zusätzlich gilt:</p>
 <ul>
-<li>Den Server <strong>nicht</strong> auf einer anderen Adresse als <code>localhost</code> betreiben</li>
-<li>Den Server <strong>beenden</strong>, wenn die IDE-Session abgeschlossen ist</li>
-<li>Auf gemeinsam genutzten Entwicklermaschinen (z.B. Terminalservern) beachten, dass andere lokal angemeldete Benutzer ebenfalls Zugriff haben</li>
+<li>Anfragen mit <code>Origin</code>-Header (also aus dem Browser) werden immer mit <strong>403</strong> abgelehnt. Nicht-Browser-Clients wie Claude Code oder GitHub Copilot senden keinen <code>Origin</code> und sind nicht betroffen.</li>
+<li>Anfragen mit einem fremden <code>Host</code>-Header werden abgelehnt (Schutz gegen DNS-Rebinding).</li>
+<li>Den Server <strong>beenden</strong>, wenn die IDE-Session abgeschlossen ist. Solange die eigene IDE nicht läuft, könnte ein anderer Prozess den Port belegen.</li>
 </ul>
-<p>Browser-Requests unterliegen zusätzlich einer Origin-Prüfung als Schutz gegen DNS-Rebinding: Erlaubt sind die Origins von Claude (<code>https://claude.ai</code>, <code>https://app.claude.ai</code>) und Loopback-Adressen (z.B. lokal laufende MCP-Clients).
-Ein Request mit einem anderen, gesetzten <code>Origin</code> wird mit <strong>403</strong> abgelehnt und nicht verarbeitet.
-Requests ohne <code>Origin</code> — also Nicht-Browser-Clients wie Claude Code — sind davon nicht betroffen.</p>
+<h3 id="zugriff-verweigert">Zugriff verweigert</h3>
+<p>Weist der Server einen Client ab, schreibt die IDE eine Warnung mit Prozess-ID und Grund ins Output-Fenster.
+Der Client erhält eine der folgenden Meldungen:</p>
+<table>
+<thead>
+<tr>
+<th>Meldung</th>
+<th>Ursache und Abhilfe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Access denied: this Framework Studio runs under a different Windows user than the client.</code></td>
+<td>Der Client spricht die IDE eines anderen Benutzers an, meist wegen eines falschen Ports. Die MCP-URL in der Client-Konfiguration mit der URL im Output-Fenster der eigenen IDE abgleichen.</td>
+</tr>
+<tr>
+<td><code>Access denied: the Windows user of the client could not be determined, …</code></td>
+<td>Wie oben; zusätzlich kann der Client mit Administratorrechten laufen. Dann den Client ohne Administratorrechte starten.</td>
+</tr>
+</tbody>
+</table>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Ohne Administratorrechte darf die IDE den Prozess eines anderen Benutzers meist nicht auslesen.
+Fremde Clients erhalten deshalb in der Regel die zweite Meldung. Abgelehnt werden sie in beiden Fällen.</p>
+</div>
 <div class="WARNING">
 <h5>Warning</h5>
 <p>Die Antworten des MCP-Servers enthalten Quellcode und Strukturinformationen aus dem Repository.

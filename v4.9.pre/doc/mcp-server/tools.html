@@ -140,10 +140,47 @@ Ein importiertes Basis-Package enthält keine CheckIns, sondern nur die importie
 <tbody>
 <tr>
 <td><code>fs_get_environment</code></td>
-<td>Informationen zur aktuellen IDE-Umgebung: aktive Domain (<code>activeFSDomain</code>), Compile-Verzeichnisse (<code>compileDirectory</code>, <code>compileCodeDirectory</code>), ob der Framework Compiler verwendet wird (<code>isFrameworkCompiler</code>) und ob das aktive Label ein Service Release ist (<code>isActiveLabelServiceRelease</code>).</td>
+<td>Informationen zur aktuellen IDE-Umgebung: aktive Domain (<code>activeFSDomain</code>), Compile-Verzeichnisse (<code>compileDirectory</code>, <code>compileCodeDirectory</code>), ob der Framework Compiler verwendet wird (<code>isFrameworkCompiler</code>), ob das aktive Label ein Service Release ist (<code>isActiveLabelServiceRelease</code>), das aktive Label mit Package-Hierarchie und der laufende IDE-Build (siehe unten).</td>
 </tr>
 </tbody>
 </table>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>activeLabel</code></td>
+<td>Package und Label, unter denen der Benutzer angemeldet ist, z.B. <code>NissenVelten 4.8.1</code>; <code>null</code> ohne Anmeldung</td>
+</tr>
+<tr>
+<td><code>packages</code></td>
+<td>Die Package-Hierarchie: das aktive Package zuerst (<code>isActive: true</code>), danach die Basis-Packages bis zum SystemPackage, je mit <code>packageName</code> und dem <code>label</code>, in dem die Such- und History-Tools das Package lesen</td>
+</tr>
+<tr>
+<td><code>ideVersion</code></td>
+<td>Version des IDE-Builds inkl. Suffix, z.B. <code>4.9.1</code> oder <code>4.9.1-preview20261208</code></td>
+</tr>
+<tr>
+<td><code>ideChannel</code></td>
+<td>Kanal des Builds: <code>Release</code>, <code>Preview</code>, <code>Internal</code> (Entwicklungsstand einer bereits ausgelieferten Version) oder <code>Development</code> (Entwicklungsstand einer noch nicht ausgelieferten Version)</td>
+</tr>
+<tr>
+<td><code>ideFeature</code></td>
+<td>Feature-Branch, aus dem der Build stammt; sonst <code>null</code></td>
+</tr>
+<tr>
+<td><code>ideBuildDate</code>, <code>ideCommit</code></td>
+<td>Build-Datum (<code>yyyy-MM-dd</code>) und kurzer Commit-Hash des Builds</td>
+</tr>
+</tbody>
+</table>
+<p>Die IDE-Felder sind unabhängig vom aktiven Label: Eine IDE 4.9 kann auf einem Label 4.8 arbeiten.
+Nicht ermittelbare Felder sind <code>null</code>.
+Der MCP-Server hat keine eigene Version; er wird mit der IDE ausgeliefert und meldet beim Verbindungsaufbau dieselbe Version.</p>
 <div class="TIP">
 <h5>Tip</h5>
 <p>Das Label, auf dem die Suche arbeitet, geben die Such-Tools als <code>indexedLabel</code> aus.</p>
@@ -175,18 +212,86 @@ Ein importiertes Basis-Package enthält keine CheckIns, sondern nur die importie
 <tbody>
 <tr>
 <td><code>fs_get_devobject</code></td>
-<td>Details zu DevObjects abrufen. Parameter: <code>elementType</code> (component|form|service|service_host|modular_component|code_file), <code>fullName</code>, <code>detail</code> (optional: summary|full, Default summary), <code>method</code> (optional: nur diese Methode mit vollem Code, siehe <a href="#methoden-adressieren">Methoden adressieren</a>), <code>property</code> (optional: nur diese Property; nicht für <code>service</code>, <code>service_host</code> und <code>code_file</code>), <code>package</code> (optional: Version des Elements aus einem bestimmten Package der Vererbungskette).</td>
+<td>Details zu DevObjects abrufen. Parameter: <code>elementType</code> (component|form|service|service_host|modular_component|code_file), <code>fullName</code>, <code>detail</code> (optional: summary|full, Default summary), <code>sections</code> (optional: auszugebende Abschnitte, siehe <a href="#abschnitte-ausw%C3%A4hlen">Abschnitte auswählen</a>), <code>method</code> (optional: nur diese Methode mit vollem Code, siehe <a href="#methoden-adressieren">Methoden adressieren</a>), <code>property</code> (optional: nur diese Property; nicht für <code>service</code>, <code>service_host</code> und <code>code_file</code>), <code>package</code> (optional: Version des Elements aus einem bestimmten Package der Vererbungskette).</td>
 </tr>
 </tbody>
 </table>
 <ul>
 <li><strong>Detail-Level:</strong> <code>summary</code> (Default) zeigt die Struktur (Property-Namen und -Typen, Methoden-Signaturen) ohne Code-Bodies — ideal zur Orientierung in großen Components. <code>full</code> gibt das komplette YAML mit allen Code-Bodies aus.</li>
 <li><strong>Components</strong> umfassen auch Collections und TextCollections.</li>
-<li><strong>Forms:</strong> Die Ausgabe enthält die Benutzerdokumentation (<code>userDoc</code>) nur ohne <code>method</code>/<code>property</code>; eine gezielte Methoden- oder Property-Abfrage bleibt dadurch schlank.</li>
+<li><strong>Forms:</strong> <code>summary</code> enthält nur Properties und Methoden. Controls, AccessUnits, Workflow-Events und Benutzerdokumentation liefern <code>sections</code> oder <code>full</code>.</li>
 <li><strong>ServiceHosts</strong> liefern Service-/ServiceContract-Referenzen, Base-Adresse, Endpoints und Methoden. Methoden und Endpoints werden <strong>pro Package</strong> ausgegeben: Ein Customizing-ServiceHost zeigt nur seine eigenen. Die eines Basis-Packages liefert der Parameter <code>package</code>, die vollständige Endpoint-Liste <code>fs_get</code> mit <code>elementType=service_host</code>.</li>
 <li><strong>Basis-Packages:</strong> Ein Customizing gibt nur die Methoden des eigenen Packages aus. Methoden, die nur in einem Basis-Package definiert und nicht überschrieben sind, liefert der Parameter <code>package</code> mit dem Namen dieses Packages. Den passenden Namen nennt <code>packageName</code> in den Treffern von <code>fs_search_code</code> und <code>fs_search_names</code>.</li>
 </ul>
+<h4 id="abschnitte-auswählen">Abschnitte auswählen</h4>
+<p>Der Parameter <code>sections</code> legt fest, welche Teile eines Elements ausgegeben werden, z.B. <code>[&quot;controls&quot;]</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Elementtyp</th>
+<th>Abschnitte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>form</code></td>
+<td><code>properties</code>, <code>methods</code>, <code>accessUnits</code>, <code>controls</code>, <code>userDoc</code> (Benutzerdokumentation), <code>workflowEvents</code></td>
+</tr>
+<tr>
+<td><code>component</code>, <code>modular_component</code></td>
+<td><code>properties</code>, <code>methods</code></td>
+</tr>
+<tr>
+<td><code>service</code>, <code>service_host</code></td>
+<td><code>methods</code></td>
+</tr>
+<tr>
+<td><code>code_file</code></td>
+<td>keine, der Parameter wird nicht unterstützt</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Ohne <code>sections</code> gibt <code>summary</code> nur <code>properties</code> und <code>methods</code> aus, <code>full</code> alle Abschnitte.</li>
+<li><code>detail</code> gilt für die gewählten Abschnitte: <code>detail=full</code> mit <code>sections=[&quot;methods&quot;]</code> liefert den Code aller Methoden ohne die Controls.</li>
+<li>Ausgelassene Abschnitte mit Inhalt stehen unter <code>omittedSections</code> mit der Anzahl ihrer Einträge (<code>userDoc</code>: 1).</li>
+<li>Felder außerhalb der Abschnitte, z.B. Beschreibung, Interfaces und Endpoints, werden immer ausgegeben.</li>
+<li><code>sections</code> lässt sich nicht mit <code>method</code> oder <code>property</code> kombinieren. Ein Abschnitt, den der Elementtyp nicht kennt, liefert einen Fehler mit den gültigen Werten.</li>
+</ul>
+<h4 id="angaben-je-methode">Angaben je Methode</h4>
+<p>Bei Components, Forms, Services, ServiceHosts und Modular Components enthält jede Methode:</p>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>Eindeutige Deklaration, z.B. <code>Load(FSstring)</code> oder <code>.ctor()</code>; lässt sich als <code>method</code> übergeben</td>
+</tr>
+<tr>
+<td><code>declaration</code></td>
+<td>Nur bei <code>summary</code>: die vollständige Deklaration in einer Zeile, mit Modifizierern, Rückgabetyp, Parameternamen und Default-Werten. Bei <code>full</code> steht sie im Code (<code>methodCodeCSharp</code>).</td>
+</tr>
+<tr>
+<td><code>hasSummary</code></td>
+<td>Ob die Methode eine XML-Summary hat. Der Text steht in <code>methodCodeCSharp</code> als <code>///</code>-Zeilen am Anfang.</td>
+</tr>
+<tr>
+<td><code>isConstructor</code></td>
+<td>Nur bei Konstruktoren</td>
+</tr>
+<tr>
+<td><code>generateInterface</code></td>
+<td>Nur bei Methoden, die in das generierte Interface übernommen werden (Components, Services, ServiceHosts)</td>
+</tr>
+</tbody>
+</table>
 <h4 id="controls-in-forms">Controls in Forms</h4>
+<p>Controls gibt <code>fs_get_devobject</code> bei <code>detail=full</code> oder mit <code>sections=[&quot;controls&quot;]</code> aus.</p>
 <table>
 <thead>
 <tr>
@@ -211,6 +316,9 @@ Akzeptiert werden der Name und die eindeutige Deklaration (z.B. <code>Bar(int)</
 Jeder Treffer trägt <code>enclosingType</code> (z.B. <code>Outer.Inner</code>).</p>
 <p>Die eindeutige Deklaration ist nur innerhalb des umschließenden Typs eindeutig: Deklarieren mehrere Typen eines Code Files denselben Member, werden alle geliefert.
 Ein reiner Name trifft alle gleichnamigen Member über alle Typen hinweg.</p>
+<p>Der Kopf des Ergebnisses enthält <code>effectiveUsings</code>: die Usings, die die beim Compile wirksamen <a href="#namespace-referenzen">Namespace-Referenzen</a> für den <code>compileObjectType</code> des Code Files beitragen — ohne Duplikate und ohne die Standard-Usings jeder Assembly.
+Eine externe Referenz trägt ihre <code>usings</code> bei, eine FrameworkStudio-Referenz den referenzierten Namespace.
+Mit <code>package</code> auf ein Basis-Package fehlen die Referenzen der Customizations darüber. Hat das Code File keine wirksamen Usings, fehlt der Eintrag.</p>
 <h3 id="methoden-adressieren">Methoden adressieren</h3>
 <p>Die Tools <code>fs_get_devobject</code> (Parameter <code>method</code>), <code>fs_get_method_history</code> und <code>fs_diff_method</code> (Parameter <code>methodName</code> bzw. <code>declaration</code>) akzeptieren eine Methode in drei Formen:</p>
 <table>
@@ -241,7 +349,14 @@ Ein reiner Name trifft alle gleichnamigen Member über alle Typen hinweg.</p>
 <li>Der Rückgabetyp gehört nicht zur Identität der Methode: Weicht ein angegebener Rückgabetyp vom gespeicherten ab, wird die Methode trotzdem verwendet und <code>note</code> weist darauf hin.</li>
 <li>Bei <code>fs_get_devobject</code> liefert ein reiner Name <strong>alle</strong> Überladungen; eine eindeutige oder vollständige Deklaration muss genau eine Methode treffen.</li>
 <li>Bei <code>fs_get_method_history</code> und <code>fs_diff_method</code> bricht ein reiner Name, der in einer der betrachteten Versionen mehrere Überladungen trifft, mit der Liste der Kandidaten ab. Mit <code>declaration</code> wird die Überladung gezielt gewählt; die Angabe hat Vorrang vor <code>methodName</code> und muss denselben Namen tragen.</li>
-<li>Wird eine angefragte Methode nicht gefunden, listet die Fehlermeldung von <code>fs_get_devobject</code> die im abgefragten Package vorhandenen Methoden mit ihrer eindeutigen Deklaration auf („Available methods in this package: …“), sodass kein zusätzlicher <code>summary</code>-Aufruf nötig ist. Bei Customizings folgt ein Hinweis auf den Parameter <code>package</code>, da geerbte Methoden nicht aufgeführt werden. Bei Code Files nennt die Fehlermeldung stattdessen die Arten von Membern, die der Filter trifft.</li>
+<li>Leerzeichen am Anfang oder Ende eines gespeicherten Methodennamens werden ignoriert; ausgegeben wird der Name getrimmt.</li>
+<li>Wird eine angefragte Methode nicht gefunden, nennt die Fehlermeldung die Methoden gleichen Namens („Methods with that name: …“) oder, wenn es keine gibt, bis zu 15 Methoden mit ähnlichem Namen („Methods with a similar name: …“) mit ihrer eindeutigen Deklaration. Als ähnlich gelten Namen, die den gesuchten enthalten oder in ihm enthalten sind, sowie Tippfehler. Gibt es keinen ähnlichen Namen, nennt die Meldung nur die Anzahl der Methoden. Bei Customizings folgt in <code>fs_get_devobject</code> ein Hinweis auf den Parameter <code>package</code>, da geerbte Methoden nicht berücksichtigt werden. Bei Code Files nennt die Fehlermeldung stattdessen die Arten von Membern, die der Filter trifft.</li>
+</ul>
+<h3 id="elemente-über-den-vollen-namen-finden">Elemente über den vollen Namen finden</h3>
+<p><code>fs_get_devobject</code>, <code>fs_get_inheritance_tree</code> und <code>fs_search_dependencies</code> lösen <code>fullName</code> gleich auf und finden dabei auch Metadatentypen und Root-Namespaces wie <code>NV</code>.</p>
+<ul>
+<li>Ist der Name ein eingebauter Datentyp (z.B. <code>FSbool</code>, <code>bool</code>, <code>FS.Hosting.Shared.Metadatatype.FSbool</code>), verweist die Fehlermeldung auf <code>fs_get_api</code> und die Hilfeseite zu den FS-Datentypen.</li>
+<li>Hat das Element bei <code>fs_get_devobject</code> einen anderen Typ als <code>elementType</code>, nennt die Fehlermeldung den passenden <code>elementType</code> bzw. das passende Tool: <code>fs_get</code> z.B. für Metadatentypen, Tabellen und Datenverträge, <code>fs_list</code> mit <code>namespaceName</code> für Namespaces.</li>
 </ul>
 <h3 id="gelesene-schicht-bei-customizings">Gelesene Schicht bei Customizings</h3>
 <p><code>fs_get_devobject</code> und <code>fs_get</code> geben im Kopf des Ergebnisses an, welche Schicht der Customizing-Kette gelesen wurde:</p>
@@ -285,10 +400,169 @@ Sie enthalten <code>active</code> (ob der Observer aktiv ist) und, wenn sich Bas
 <tbody>
 <tr>
 <td><code>fs_get</code></td>
-<td>Details zu anderen FS-Elementen abrufen. Parameter: <code>elementType</code> (package|db_table|metadatatype|data_contract|global_object|global_event|service_contract|service_host|workflow|report|datasource|access_unit|documentation_owner), <code>name</code>. Elemente, die zu einem Package gehören, melden die <a href="#gelesene-schicht-bei-customizings">gelesene Schicht</a> wie <code>fs_get_devobject</code>.</td>
+<td>Details zu anderen FS-Elementen abrufen. Parameter: <code>elementType</code> (package|db_table|metadatatype|data_contract|global_object|global_event|service_contract|service_host|workflow|workflow_event|report|datasource|access_unit|documentation_owner|namespace), <code>name</code>, <code>detail</code> (optional, nur bei <code>workflow</code>: full|summary, Default full, siehe <a href="#workflows">Workflows</a>), <code>compileObjectType</code> und <code>effective</code> (optional, nur bei <code>namespace</code>, siehe <a href="#namespace-referenzen">Namespace-Referenzen</a>). Elemente, die zu einem Package gehören, melden die <a href="#gelesene-schicht-bei-customizings">gelesene Schicht</a> wie <code>fs_get_devobject</code>.</td>
 </tr>
 </tbody>
 </table>
+<p>Bei <code>documentation_owner</code> steht die Kapitelstruktur unter <code>children</code>. Jedes Kapitel nennt seinen Besitzer mit <code>name</code>, <code>fullName</code> und <code>type</code>:
+<code>DocumentationOwner</code> (mit <code>fs_get</code>, <code>elementType=documentation_owner</code> nachladen) oder <code>Form</code> (Benutzerdoku einer Form, mit <code>fs_get_devobject</code>, <code>elementType=form</code> nachladen).
+Nur ein Kapitel ohne existierenden Besitzer erscheint als <code>(unnamed)</code> ohne <code>fullName</code> und <code>type</code>.</p>
+<h3 id="workflows">Workflows</h3>
+<p><code>fs_get</code> mit <code>elementType=workflow</code> liefert neben den Kopfdaten die Verdrahtung des <a href="../workflow-designer/design.html">Workflows</a>.
+Links und Trigger werden so ausgewertet wie im generierten Workflow-Code, also einschließlich geerbter und customizter. Links ohne Ziel fehlen.</p>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>events</code></td>
+<td>Eigene Workflow-Events, auf die ein umgebender Workflow reagieren kann</td>
+</tr>
+<tr>
+<td><code>nodes</code></td>
+<td>Instanzen im Workflow mit <code>name</code>, <code>kind</code> (<code>Form</code>, <code>Workflow</code>, <code>Branch</code>, <code>Switch</code>, <code>GlobalEvent</code>, <code>GlobalEventHandler</code>), <code>element</code> und <code>isStart</code>; bei <code>full</code> zusätzlich <code>isEntrance</code>, <code>isModal</code>, <code>startMethod</code>, <code>frame</code> und <code>condition</code> (Bedingung eines Branch bzw. Ausdruck eines Switch)</td>
+</tr>
+<tr>
+<td><code>links</code></td>
+<td>Welches Event welcher Instanz welches Ziel öffnet und welche Methode dort aufgerufen wird (Felder siehe unten)</td>
+</tr>
+<tr>
+<td><code>triggers</code></td>
+<td>Events einer Instanz, die ein eigenes Workflow-Event auslösen (<code>instance</code>, <code>event</code>, <code>firesWorkflowEvent</code>), z.B. für den Rücksprung in die aufrufende Form</td>
+</tr>
+</tbody>
+</table>
+<p>Der Parameter <code>detail</code> steuert den Umfang: <code>full</code> (Default) gibt alle Felder aus.
+<code>summary</code> gibt je Link und Trigger nur eine Zeile ohne Parameter aus, z.B. <code>frmList.WE_Open -&gt; frmDetail.Load</code>, und eignet sich zur Orientierung in großen Workflows.
+Leere Listen und nicht gesetzte Felder entfallen.</p>
+<p>Ein Link enthält bei <code>full</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code>, <code>package</code></td>
+<td>Name des Links und das Package, das ihn definiert</td>
+</tr>
+<tr>
+<td><code>source</code>, <code>event</code></td>
+<td>Quell-Instanz und auslösendes Workflow-Event</td>
+</tr>
+<tr>
+<td><code>target</code>, <code>targetKind</code>, <code>targetElement</code></td>
+<td>Ziel-Instanz, ihre Art und das Element dahinter</td>
+</tr>
+<tr>
+<td><code>via</code></td>
+<td>Nur wenn das Ziel in einem Unter-Workflow liegt: die Instanzen auf dem Weg dorthin, z.B. <code>wflSub/wflLeft</code></td>
+</tr>
+<tr>
+<td><code>targetMethod</code></td>
+<td>Deklaration der Zielmethode</td>
+</tr>
+<tr>
+<td><code>parameters</code></td>
+<td>Parameter-Zuordnung mit <code>name</code>, <code>type</code>, <code>passing</code> (<code>value</code>, <code>ref</code>, <code>out</code>, <code>in</code>, <code>params</code>), <code>value</code> (übergebener Ausdruck, z.B. <code>Form.oOrder</code>) und <code>inherited</code> (Wert stammt aus dem Link der Basis)</td>
+</tr>
+<tr>
+<td><code>mappingWarning</code></td>
+<td>Die Zielmethode wurde nach dem Zuordnen der Parameter geändert, z.B. um einen Parameter, dem noch kein Wert zugeordnet ist. Die Zuordnung im Workflow Designer prüfen.</td>
+</tr>
+<tr>
+<td><code>mappingError</code></td>
+<td>Die Parameter konnten nicht mit der aktuellen Zielmethode abgeglichen werden; nennt den Grund</td>
+</tr>
+<tr>
+<td><code>instanceId</code>, <code>autoOpen</code>, <code>autoFocus</code>, <code>container</code></td>
+<td>Weitere Einstellungen des Links</td>
+</tr>
+</tbody>
+</table>
+<h4 id="wer-reagiert-auf-ein-workflow-event">Wer reagiert auf ein Workflow-Event?</h4>
+<p><code>fs_get</code> mit <code>elementType=workflow_event</code> sucht in der Gegenrichtung: Es liefert alle Workflows der Package-Hierarchie, die mit Links oder Triggern auf ein Workflow-Event reagieren.
+<code>name</code> ist der FullName der Form bzw. des Workflows plus Event-Name, z.B. <code>Trade.Sales.frmOrder.WE_Print</code>; der Methodenname aus dem Code (<code>FireWE_Print</code>) wird ebenfalls akzeptiert.</p>
+<p>Das Ergebnis enthält <code>name</code>, <code>fireMethod</code>, <code>owner</code>, <code>ownerType</code> (<code>Form</code> oder <code>Workflow</code>), <code>linkCount</code>, <code>triggerCount</code> und unter <code>workflows</code> je Workflow die Links (mit allen Feldern) und Trigger.
+Sind <code>linkCount</code> und <code>triggerCount</code> beide <code>0</code>, reagiert kein Workflow auf das Event.</p>
+<h3 id="namespace-referenzen">Namespace-Referenzen</h3>
+<p><code>fs_get</code> mit <code>elementType=namespace</code> liefert die Referenzen eines Namespaces unter <code>references</code> (leer als <code>references: []</code>).
+<code>name</code> ist der FullName oder der Name des Namespaces; tragen mehrere Namespaces denselben Namen, nennt der Fehler deren FullNames.
+Referenzen werden je Schicht der Customizing-Kette gespeichert und deshalb über die ganze Kette gesammelt, die gelesene Schicht zuerst.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>compileObjectType</code></td>
+<td>Nur die Referenzen dieses Object Types, z.B. <code>Component</code>, <code>Service</code>, <code>RestService</code> (Groß-/Kleinschreibung egal). Ein unbekannter Wert liefert einen Fehler mit den erlaubten Werten.</td>
+</tr>
+<tr>
+<td><code>effective</code></td>
+<td><code>true</code> liefert die beim Compile wirksamen Referenzen statt nur der eigenen (Default <code>false</code>), siehe unten.</td>
+</tr>
+</tbody>
+</table>
+<p>Jede Referenz enthält:</p>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>Name der Referenz</td>
+</tr>
+<tr>
+<td><code>compileObjectType</code></td>
+<td>Object Type, für den die Referenz gilt</td>
+</tr>
+<tr>
+<td><code>referenceType</code></td>
+<td><code>External</code> (Assembly) oder <code>FrameworkStudio</code> (Assembly eines anderen Namespaces)</td>
+</tr>
+<tr>
+<td><code>useInSubNamespaces</code></td>
+<td>Die Referenz gilt auch in untergeordneten Namespaces</td>
+</tr>
+<tr>
+<td><code>isReadOnly</code></td>
+<td>Nur bei vom System erzeugten Referenzen</td>
+</tr>
+<tr>
+<td><code>packageName</code></td>
+<td>Package der Schicht, in der die Referenz gespeichert ist</td>
+</tr>
+<tr>
+<td><code>inheritedFrom</code></td>
+<td>Nur mit <code>effective: true</code> bei geerbten Referenzen: FullName des übergeordneten Namespaces</td>
+</tr>
+<tr>
+<td><code>assemblyPath</code>, <code>usings</code></td>
+<td>Nur bei <code>External</code>: Pfad wie gespeichert (z.B. <code>$CodeDirectory\MimeKit.dll</code>) und die Usings der Referenz</td>
+</tr>
+<tr>
+<td><code>referencedNamespace</code>, <code>referencedCompileObjectType</code></td>
+<td>Nur bei <code>FrameworkStudio</code>: referenzierter Namespace und Object Type seiner Assembly</td>
+</tr>
+</tbody>
+</table>
+<p>Mit <code>effective: true</code> gilt dieselbe Auswahl wie beim Compile: zuerst die eigenen Referenzen, danach von jedem übergeordneten Namespace (nächster zuerst) die Referenzen mit <code>useInSubNamespaces</code>.
+Mit <code>compileObjectType: Component</code> kommen wie beim Compile der Components die Referenzen vom Typ <code>Interface</code> hinzu.
+Die Standard-Referenzen jeder Assembly sind nicht enthalten.</p>
 <h2 id="suche">Suche</h2>
 <table>
 <thead>
@@ -304,11 +578,11 @@ Sie enthalten <code>active</code> (ob der Observer aktiv ist) und, wenn sich Bas
 </tr>
 <tr>
 <td><code>fs_search_code</code></td>
-<td>Volltextsuche in Signatur und Rumpf der Methoden von Components, Forms, Services, Modular Components, Global Events, Service Contracts und Service Hosts sowie im Quelltext von Code Files. Alle Überladungen einer Methode werden durchsucht. Parameter: <code>query</code>, <code>regex</code> (optional: false für Literal-Match, true für Regex-Pattern), <code>caseSensitive</code>, <code>packageScope</code>, <code>namespaceName</code>, <code>elementType</code>, <code>maxResults</code> (Default 50).</td>
+<td>Volltextsuche in Signatur und Rumpf der Methoden von Components, Forms, Services, Modular Components, Global Events, Service Contracts und Service Hosts, im Get-/Set-Code der Properties von Components und Modular Components sowie im Quelltext von Code Files. Alle Überladungen einer Methode werden durchsucht. Parameter: <code>query</code>, <code>regex</code> (optional: false für Literal-Match, true für Regex-Pattern), <code>caseSensitive</code>, <code>packageScope</code>, <code>namespaceName</code>, <code>elementType</code>, <code>maxResults</code> (Default 50).</td>
 </tr>
 <tr>
 <td><code>fs_search_dependencies</code></td>
-<td>Strukturelle Abhängigkeiten eines Elements finden (Properties, Typen, Vererbung). Parameter: <code>fullName</code>, <code>packageScope</code>, <code>maxResults</code> (Default 100).</td>
+<td>Verwender eines Elements finden, also die Elemente, die es verwenden oder referenzieren (siehe <a href="#verwender-eines-elements">Verwender eines Elements</a>). Parameter: <code>fullName</code>, <code>packageScope</code>, <code>maxResults</code> (Default 100).</td>
 </tr>
 <tr>
 <td><code>fs_search_documentation</code></td>
@@ -341,18 +615,21 @@ Reguläre Ausdrücke sind auf 100 ms je Zeile und 10 s je Suche begrenzt; bei Ü
 <h3 id="ergebnisse-der-code-suche">Ergebnisse der Code-Suche</h3>
 <p>Jeder Treffer enthält <code>elementFullName</code>, <code>elementType</code>, <code>namespace</code>, <code>packageName</code>, <code>methodName</code>, <code>uniqueDeclaration</code>, <code>lineNumber</code> und <code>matchLine</code>.</p>
 <ul>
-<li><code>uniqueDeclaration</code> — die eindeutige Deklaration der Methode bzw. des Members. Sie lässt sich direkt als <code>method</code> an <code>fs_get_devobject</code> übergeben und trifft dann genau diese Methode, auch bei Überladungen. Nur wenn die gespeicherte Deklaration nicht auswertbar ist, ist sie leer; dann hilft <code>methodName</code>.</li>
+<li><code>uniqueDeclaration</code> — die eindeutige Deklaration der Methode bzw. des Members. Sie lässt sich direkt als <code>method</code> an <code>fs_get_devobject</code> übergeben und trifft dann genau diese Methode, auch bei Überladungen. Ist die gespeicherte Deklaration nicht auswertbar, ist sie leer; dann hilft <code>methodName</code>. Bei <a href="#treffer-in-properties">Property-Treffern</a> ist sie immer leer.</li>
 <li><code>lineNumber</code> — bei Methoden 1-basiert und relativ zum gespeicherten Methodenrumpf. <strong><code>0</code> bedeutet einen Treffer in der Signatur</strong>; Signaturtreffer stehen vor den Rumpftreffern derselben Methode. <code>fs_get_devobject</code> gibt Methoden neu formatiert und mit Signatur und Klammern aus, die Zeilennummern weichen dort also ab — den Treffer findet man über <code>matchLine</code>. Bei Code Files ist <code>lineNumber</code> relativ zum Member-Quelltext, wie <code>fs_get_devobject</code> ihn ausgibt; eine Zeile 0 gibt es dort nicht.</li>
 <li><code>packageName</code> — stammt ein Treffer aus einem Basis-Package, liefert <code>fs_get_devobject</code> die Methode nur mit <code>package=&lt;packageName&gt;</code>, da ein Customizing nur die Methoden des eigenen Packages ausgibt.</li>
 </ul>
+<p>Jedes Package der Customizing-Kette wird mit seinen eigenen Methoden und Property-Accessoren indiziert.
+Eine überschriebene Methode erscheint deshalb einmal je Package, und die Basisfassung bleibt durchsuchbar, auch wenn das Override nur <code>base.X()</code> aufruft.
+Mit <code>packageScope</code> lässt sich die Suche auf eine Fassung beschränken.</p>
 <p>Treffer in Global Events und Service Contracts ruft man über <code>fs_get</code> ab: Es gibt alle Methoden mit Deklaration und rohem <code>innerCode</code> aus (dort passt <code>lineNumber</code> direkt), allerdings nur die Version im aktiven Package.</p>
 <p>Treffer in Code Files (<code>elementType = &quot;CodeFile&quot;</code>) tragen zusätzlich:</p>
 <ul>
 <li><code>kind</code> — Art des Members, z.B. <code>method</code>, <code>property</code>, <code>event</code></li>
 <li><code>enclosingType</code> — umschließender Typ (<code>Outer.Inner</code>), zur Unterscheidung gleichnamiger Member in verschachtelten Typen</li>
 </ul>
-<p>Methoden-Treffer stehen vor Code-File-Treffern.
-Bei vielen Methoden-Treffern schneidet <code>maxResults</code> die Code-File-Treffer daher ab — mit <code>elementType: [&quot;code_file&quot;]</code> wird gezielt nur in Code Files gesucht.</p>
+<p>Methoden- und Property-Treffer stehen vor Code-File-Treffern.
+Bei vielen solchen Treffern schneidet <code>maxResults</code> die Code-File-Treffer daher ab — mit <code>elementType: [&quot;code_file&quot;]</code> wird gezielt nur in Code Files gesucht.</p>
 <div class="NOTE">
 <h5>Note</h5>
 <p><code>fs_search_code</code> durchsucht bei Methoden Signatur (inkl. Parametertypen und -namen) und Rumpf, nicht aber Descriptions.
@@ -364,6 +641,54 @@ AccessUnit, Datasource, DocumentationOwner und Code Files <strong>sind</strong> 
 Die Suche findet Doku-<strong>Inhalte</strong>; den <strong>Namen</strong> eines DocumentationOwners findet man über <code>fs_search_names</code>.
 Die FrameworkStudio-Hilfe durchsucht sie <strong>nicht</strong> — dafür gibt es <code>fs_search_help</code> (siehe unten).</p>
 </div>
+<h4 id="treffer-in-properties">Treffer in Properties</h4>
+<p>Bei Components und Modular Components wird auch der von Hand geschriebene Get-/Set-Code der Properties durchsucht:</p>
+<ul>
+<li><strong>Components:</strong> Individual-Properties sowie einzeln individualisierte Getter und Setter</li>
+<li><strong>Modular Components:</strong> Properties vom Typ <code>IndividualProperty</code>, sofern sie nicht abstrakt sind</li>
+</ul>
+<p>Generierte Accessoren und die Properties von Data Contracts werden nicht durchsucht.</p>
+<p>Property-Treffer tragen <code>kind</code> = <code>propertyGetter</code> bzw. <code>propertySetter</code>, und <code>methodName</code> enthält den Namen der Property.
+Den Code liefert <code>fs_get_devobject</code> mit diesem Namen als <code>property</code> (nicht als <code>method</code>).
+<code>lineNumber</code> ist relativ zum gespeicherten Get- bzw. Set-Code; da <code>fs_get_devobject</code> ihn formatiert ausgibt, findet man die Stelle über <code>matchLine</code>.</p>
+<p>Der <strong>Name</strong> der Property wird nicht durchsucht: Eine Suche danach findet nur Code, der die Property verwendet, nicht ihren eigenen Get-/Set-Code.</p>
+<h3 id="verwender-eines-elements">Verwender eines Elements</h3>
+<p><code>fs_search_dependencies</code> liefert dieselbe Liste wie die Abhängigkeitssuche und die Löschprüfung der IDE, z.B.:</p>
+<ul>
+<li>bei einer Component die Properties, Membervariablen und globalen Objekte dieses Typs</li>
+<li>bei einer Form oder einem Workflow die Workflows, die sie als Instanz einbetten</li>
+<li>bei einem Workflow zusätzlich die Applikationen, die ihn starten</li>
+</ul>
+<div class="IMPORTANT">
+<h5>Important</h5>
+<p>Das Tool findet nur strukturelle Verweise (Typen, Spalten, Datenquellen, Instanzen usw.), <strong>keine Verwendungen im Code</strong>, z.B. in Methoden.
+Ein leeres <code>usedBy</code> bedeutet daher nicht, dass das Element unbenutzt ist. Vor dem Löschen oder Umbenennen zusätzlich mit <code>fs_search_code</code> nach dem Namen suchen.</p>
+</div>
+<p>Das Ergebnis enthält <code>sourceElement</code>, <code>sourceType</code>, <code>totalUsedBy</code> (Anzahl der Verwendungen), <code>truncated</code> und die Liste <code>usedBy</code>. Jeder Eintrag enthält:</p>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code>, <code>fullName</code>, <code>elementType</code></td>
+<td>Das verwendende Element</td>
+</tr>
+<tr>
+<td><code>subElementName</code>, <code>subElementType</code></td>
+<td>Der Teil des Elements, der den Verweis enthält, z.B. eine <code>Property</code>, <code>DBColumn</code>, <code>MemberVar</code> oder <code>WorkflowInstance</code>. <code>null</code>, wenn das Element selbst verweist.</td>
+</tr>
+<tr>
+<td><code>packageName</code>, <code>packagePrefix</code>, <code>isCustomization</code></td>
+<td>Package des verwendenden Elements und ob es eine Customization ist</td>
+</tr>
+</tbody>
+</table>
+<p>Ein Element steht je verwendendem Teil einmal in der Liste. <code>totalUsedBy</code> zählt also Verwendungen, nicht verschiedene Elemente.</p>
+<p>Was ein Element selbst referenziert, liefert das Tool nicht. Dafür das Element lesen; bei einem <a href="#workflows">Workflow</a> zeigen <code>nodes</code> und <code>links</code>, welche Forms er öffnet.</p>
 <h2 id="hilfe-und-api-referenz">Hilfe und API-Referenz</h2>
 <p>Die FrameworkStudio-Hilfe (Konzepte, Anleitungen, Release Notes) ist im MCP-Server enthalten und passt damit immer zur Version der IDE.
 Die API-Referenz wird aus den XML-Dokumentationen gelesen, die mit FrameworkStudio ausgeliefert werden.
@@ -457,19 +782,19 @@ Die <code>url</code> aus den Treffern kann an den Benutzer weitergegeben werden,
 <tbody>
 <tr>
 <td><code>fs_get_element_history</code></td>
-<td>Versionsverlauf eines Elements (Version, Datum, Benutzer, Kommentar, Check-out-Status) — für Namespace-Elemente wie Components, Forms und Services ebenso wie für DB-Tabellen. Parameter: <code>fullName</code>, <code>maxResults</code> (optional, Default 50 — es werden die neuesten Versionen zurückgegeben; <code>totalVersions</code> nennt die Gesamtzahl, <code>truncated</code> zeigt eine Kürzung an).</td>
+<td>Versionsverlauf eines Elements über Labels hinweg (Version, Label des Check-ins, Datum, Benutzer, Kommentar, Check-out-Status) — für Namespace-Elemente wie Components, Forms und Services ebenso wie für DB-Tabellen und Metadatentypen. Parameter: <code>fullName</code>, <code>label</code>, <code>sinceLabel</code>, <code>includeOlderLabels</code> (Default true), <code>package</code> (siehe <a href="#schicht-der-customizing-kette-w%C3%A4hlen">Schicht wählen</a>), <code>maxResults</code> (optional, Default 50 — es werden die neuesten Versionen zurückgegeben; <code>totalVersions</code> nennt die Zahl der Versionen im gelesenen Label-Bereich, <code>truncated</code> zeigt eine Kürzung an). <code>coveredFromLabel</code> nennt das älteste gelesene Label. Anders als der Changelog ist das Tool nicht auf Labels ab FS 3.7 beschränkt.</td>
 </tr>
 <tr>
 <td><code>fs_get_method_history</code></td>
-<td>Code-Änderungen einer Methode über verschiedene Versionen, wie im Method History Browser der IDE. Parameter: <code>fullName</code>, <code>methodName</code>, <code>declaration</code> (bei Überladungen, siehe <a href="#methoden-adressieren">Methoden adressieren</a>), <code>label</code>, <code>sinceLabel</code>, <code>includeOlderLabels</code>, <code>maxResults</code> (optional, Default 50 — gezählt werden Versionen mit tatsächlicher Änderung). Die Historie wird von der neuesten Änderung rückwärts gesammelt und endet nach <code>maxResults</code> Änderungen; kleine Werte sind daher auch bei Elementen mit vielen Versionen schnell. <code>truncated</code> zeigt ältere Änderungen an; <code>versionsWithChanges</code> (Gesamtzahl) ist nur gesetzt, wenn alle Versionen betrachtet wurden.</td>
+<td>Code-Änderungen einer Methode über verschiedene Versionen, wie im Method History Browser der IDE. Parameter: <code>fullName</code>, <code>methodName</code>, <code>declaration</code> (bei Überladungen, siehe <a href="#methoden-adressieren">Methoden adressieren</a>), <code>label</code>, <code>sinceLabel</code>, <code>includeOlderLabels</code>, <code>package</code>, <code>maxResults</code> (optional, Default 50 — gezählt werden Versionen mit tatsächlicher Änderung). Die Historie wird von der neuesten Änderung rückwärts gesammelt und endet nach <code>maxResults</code> Änderungen; kleine Werte sind daher auch bei Elementen mit vielen Versionen schnell. <code>truncated</code> zeigt ältere Änderungen an; <code>versionsWithChanges</code> (Gesamtzahl) ist nur gesetzt, wenn alle Versionen betrachtet wurden.</td>
 </tr>
 <tr>
 <td><code>fs_get_element_changelog</code></td>
-<td>CheckIn-Verlauf eines Elements über mehrere Labels, je Version mit der Liste der geänderten Methoden (Name, Signatur, Status <code>added</code>/<code>modified</code>/<code>deleted</code>) — <strong>ohne</strong> Methoden-Code. Parameter: <code>fullName</code>, <code>label</code>, <code>sinceLabel</code>, <code>includeOlderLabels</code>, <code>methodFilter</code>, <code>includeDeclarations</code>. Die älteste Version des Bereichs ist die Ausgangsbasis (<code>isBaseline</code>) ohne Methodenliste. Nur Labels ab <strong>FrameworkStudio 3.7</strong> werden ausgewertet (siehe unten).</td>
+<td>CheckIn-Verlauf eines Elements über mehrere Labels, je Version mit der Liste der geänderten Methoden (Name, Signatur, Status <code>added</code>/<code>modified</code>/<code>deleted</code>) und Properties — <strong>ohne</strong> Code. Parameter: <code>fullName</code>, <code>label</code>, <code>sinceLabel</code>, <code>includeOlderLabels</code>, <code>methodFilter</code>, <code>package</code>, <code>includeDeclarations</code>, <code>includeProperties</code> (Default true). Das Ergebnis ist je Label gruppiert (siehe <a href="#aufbau-des-changelogs">Aufbau des Changelogs</a>). Nur Labels ab <strong>FrameworkStudio 3.7</strong> werden ausgewertet (siehe unten).</td>
 </tr>
 <tr>
 <td><code>fs_diff_method</code></td>
-<td>Unified-Diff einer einzelnen Methode zwischen zwei Labels bzw. zwei Element-Versionen. Parameter: <code>fullName</code>, <code>methodName</code>, <code>declaration</code> (bei Überladungen), <code>labelA</code>, <code>labelB</code>, <code>versionA</code>/<code>versionB</code> (optional, Default jeweils die neueste Version im Label), <code>context</code> (Default 3 Zeilen). <code>labelA</code> und <code>labelB</code> dürfen gleich sein, um zwei CheckIns innerhalb eines Releases zu vergleichen.</td>
+<td>Unified-Diff einer einzelnen Methode zwischen zwei Labels bzw. zwei Element-Versionen. Parameter: <code>fullName</code>, <code>methodName</code>, <code>declaration</code> (bei Überladungen), <code>labelA</code>, <code>labelB</code>, <code>versionA</code>/<code>versionB</code> (optional, Default jeweils die neueste Version im Label), <code>package</code> (gilt für beide Seiten), <code>context</code> (Default 3 Zeilen). <code>labelA</code> und <code>labelB</code> dürfen gleich sein, um zwei CheckIns innerhalb eines Releases zu vergleichen.</td>
 </tr>
 <tr>
 <td><code>fs_get_checkin_history</code></td>
@@ -491,7 +816,91 @@ Die <code>url</code> aus den Treffern kann an den Benutzer weitergegeben werden,
 <li>Für ein nicht angepasstes Element aus einem Basis-Package sind das die Labels des Basis-Packages, für eine Customization die Versionen der Customization.</li>
 <li>Ohne Angabe von <code>label</code> wird das Label des Packages in der aktiven Hierarchie verwendet (für Elemente des aktiven Packages also das aktive Label).</li>
 <li>Ist dieses Label nicht verfügbar, wird das letzte Label gelesen und <code>note</code> weist darauf hin.</li>
+<li><code>fs_get_element_history</code>, <code>fs_get_method_history</code> und <code>fs_get_element_changelog</code> lesen per Default zusätzlich alle älteren Labels (<code>includeOlderLabels</code>); <code>sinceLabel</code> setzt die Untergrenze.</li>
+<li>Eine Version, die in mehreren Labels liegt, wird dem Label ihres Check-ins zugeordnet und erscheint nur einmal.</li>
 </ul>
+<h3 id="methoden-in-base-schichten">Methoden in Base-Schichten</h3>
+<p>Eine Customization speichert nur die Methoden, die sie überschreibt; die übrigen liegen in einer Base-Schicht darunter.
+<code>fs_get_method_history</code>, <code>fs_diff_method</code> und <code>fs_get_element_changelog</code> mit <code>methodFilter</code> folgen deshalb der Customizing-Kette und lesen die oberste Schicht, die eine Methode dieses Namens gespeichert hat:</p>
+<ul>
+<li>Labels, Versionen und <code>historyAvailable</code> stammen aus dieser Schicht, <code>packageName</code> nennt sie. Liegt sie unter der Schicht des Elements, weist <code>note</code> darauf hin.</li>
+<li>Ist eine Signatur angegeben und haben mehrere Schichten den Namen, gewinnt die oberste, deren aktueller Stand die Signatur enthält. So wird <code>Foo()</code> aus der Basis gelesen, wenn die Customization nur die Überladung <code>Foo(int)</code> hinzufügt.</li>
+<li>Haben tiefere Schichten ebenfalls eine Methode dieses Namens, nennt <code>note</code> sie; ihre Historie (z.B. die Stände der Basis vor dem Überschreiben) liefert der Parameter <code>package</code>.</li>
+<li>Hat keine Schicht die Methode, nennt die Fehlermeldung die Methoden aller Schichten mit ähnlichem Namen und die betrachteten Packages.</li>
+</ul>
+<p><code>fs_get_element_history</code> und <code>fs_get_element_changelog</code> ohne <code>methodFilter</code> lesen nur die Schicht des Elements; ist es customized, nennt <code>note</code> die Base-Schichten.</p>
+<h3 id="schicht-der-customizing-kette-wählen">Schicht der Customizing-Kette wählen</h3>
+<p>Der Parameter <code>package</code> wählt bei <code>fs_get_element_history</code>, <code>fs_get_method_history</code>, <code>fs_diff_method</code> und <code>fs_get_element_changelog</code> die Schicht im Package dieses Namens (Groß-/Kleinschreibung egal).
+Typischer Fall: Die Customization überschreibt eine Methode, gesucht ist aber die Historie der Basis.</p>
+<ul>
+<li>Hat das Element keine Schicht im angegebenen Package, nennt der Fehler die Packages aller Schichten.</li>
+<li>Die Tools weichen dann nicht auf eine andere Schicht aus: Speichert die gewählte Schicht keine Methode dieses Namens, nennt der Fehler die Schichten, die eine haben.</li>
+<li><code>fs_diff_method</code> liest beide Seiten aus der gewählten Schicht; ein Vergleich über Schichten hinweg ist nicht möglich.</li>
+<li>Ohne <code>package</code> gilt die automatische Auswahl aus <a href="#methoden-in-base-schichten">Methoden in Base-Schichten</a>.</li>
+</ul>
+<h3 id="aufbau-des-changelogs">Aufbau des Changelogs</h3>
+<p><code>fs_get_element_changelog</code> gruppiert das Ergebnis je Label (<code>labels</code>, neuestes Label zuerst, Versionen darin aufsteigend):</p>
+<ul>
+<li>Jede Version wird mit der vorigen Version <strong>desselben Labels</strong> verglichen (<code>comparedTo</code>). Die Versionsnummern paralleler Wartungslabels sind verschränkt; ein Vergleich über Labelgrenzen hinweg würde Methoden, die es nur in einem Release gibt, abwechselnd als <code>added</code> und <code>deleted</code> melden.</li>
+<li>Eine Version ohne Vorgänger im Label (Anlage des Elements oder Beginn des gelesenen Bereichs) ist die Ausgangsbasis (<code>isBaseline</code>, <code>comparedTo</code> null) ohne Änderungslisten.</li>
+<li>Den Changelog genau eines Labels liefert <code>label</code> mit <code>includeOlderLabels=false</code>; dort ist der beim Anlegen des Labels übernommene Stand die Ausgangsbasis.</li>
+<li>Mit <code>methodFilter</code> entfallen Ausgangsbasen und Labels ohne Treffer.</li>
+</ul>
+<p><strong>Properties:</strong> Bei Components, Modular Components und Forms (Membervariablen) enthält jede Version zusätzlich <code>propertyChanges</code> mit Name, Typ und Status (<code>added</code>/<code>modified</code>/<code>deleted</code>).
+Properties werden über den Namen ohne Rücksicht auf Groß-/Kleinschreibung zugeordnet; eine Umbenennung erscheint als <code>deleted</code> plus <code>added</code>.
+Bei <code>modified</code> nennt <code>changedAttributes</code>, was sich geändert hat:</p>
+<table>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>Nur Groß-/Kleinschreibung des Namens</td>
+</tr>
+<tr>
+<td><code>accessLevel</code></td>
+<td>Zugriffslevel</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>Datentyp (Metadatentyp, Component oder externer Typ)</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>Art der Property (z.B. generiert, individuell, Relation; bei Modular Components Field, AutoProperty, IndividualProperty)</td>
+</tr>
+<tr>
+<td><code>getter</code>, <code>setter</code></td>
+<td>Code von Getter bzw. Setter</td>
+</tr>
+<tr>
+<td><code>setterAccess</code>, <code>modifier</code></td>
+<td>Nur Modular Components: Setter-Zugriff bzw. <code>virtual</code>/<code>abstract</code>/<code>override</code></td>
+</tr>
+<tr>
+<td><code>interface</code></td>
+<td>Interface-Property</td>
+</tr>
+<tr>
+<td><code>dbColumn</code></td>
+<td>Gebundene Datenbankspalte</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>Kommentar bzw. Beschreibung</td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td>Übrige Einstellungen der Property</td>
+</tr>
+</tbody>
+</table>
+<p>Ist <code>changedAttributes</code> leer, hat sich nur etwas geändert, das nicht verglichen wird (z.B. die Dokumentation).
+Mit <code>methodFilter</code> oder <code>includeProperties=false</code> entfällt <code>propertyChanges</code>; andere Elementtypen haben keine Property-Änderungen.</p>
 <h3 id="historie-importierter-packages">Historie importierter Packages</h3>
 <p>Beim Export eines Packages wird je Label nur die aktuelle Version eines Elements mitgenommen.
 Ein importiertes Package (z.B. ein ausgeliefertes Basis-Package) enthält deshalb je Import und Label nur einen Stand; die einzelnen CheckIns dazwischen fehlen.</p>
@@ -521,12 +930,13 @@ Ein einzelner Aufruf darf die IDE höchstens 30 Sekunden belegen (siehe <a href=
 <h2 id="hinweise-zur-nutzung">Hinweise zur Nutzung</h2>
 <ul>
 <li>Für große Components (50+ Properties, 30+ Methoden) ist <code>detail=summary</code> effizienter als <code>detail=full</code>. Summary zeigt die Struktur ohne Code-Bodies.</li>
+<li>Bei Forms zuerst <code>summary</code> lesen und die unter <code>omittedSections</code> genannten Abschnitte bei Bedarf gezielt mit <code>sections</code> nachladen.</li>
 <li>Mit dem Parameter <code>method</code> lässt sich gezielt eine einzelne Methode mit vollem Code laden statt die ganze Component.</li>
 <li>Mit dem Parameter <code>property</code> lässt sich gezielt eine einzelne Property auslesen statt die ganze Component.</li>
 <li><strong>Collections</strong> sind Components mit <code>ComponentType=Collection</code> — sie erscheinen in <code>fs_list</code> mit <code>elementType=component</code>, nicht in einer separaten Liste.</li>
-<li><code>fs_search_dependencies</code> zeigt, was ein Element <strong>referenziert</strong> — nicht, welche Elemente das Element referenzieren. Für die Gegenrichtung <code>fs_search_code</code> verwenden.</li>
+<li><code>fs_search_dependencies</code> zeigt, <strong>von welchen Elementen</strong> ein Element verwendet wird — nicht, was es selbst referenziert (siehe <a href="#verwender-eines-elements">Verwender eines Elements</a>). Aufrufe einzelner Methoden im Code findet <code>fs_search_code</code>.</li>
 <li>Der Such-Cache (<code>fs_search_names</code>, <code>fs_search_code</code>, <code>fs_search_documentation</code>) wird bei einem Label-Wechsel sowie nach Ablauf einer Gültigkeitsdauer von 5 Minuten neu aufgebaut. Ein CheckIn innerhalb desselben Labels wird also erst mit dem nächsten Cache-Aufbau sichtbar — ein Neustart des MCP-Servers ist dafür nicht nötig.</li>
-<li><strong>Ausnahme Code Files:</strong> Änderungen in einem offenen Code-File-Editor sind in <code>fs_search_code</code> bereits ca. 1 Sekunde nach der letzten Eingabe suchbar — auch wenn sie noch nicht eingecheckt sind. Check-out, Check-in und Undo-Checkout eines Elements bauen den Code-File-Index beim nächsten Suchaufruf neu auf. Methoden-Änderungen in Components, Forms usw. werden dagegen erst nach bis zu 5 Minuten sichtbar.</li>
+<li><strong>Ausnahme Code Files:</strong> Änderungen in einem offenen Code-File-Editor sind in <code>fs_search_code</code> bereits ca. 1 Sekunde nach der letzten Eingabe suchbar — auch wenn sie noch nicht eingecheckt sind. Check-out, Check-in und Undo-Checkout eines Elements bauen den Code-File-Index beim nächsten Suchaufruf neu auf. Änderungen an Methoden und Properties in Components, Forms usw. werden dagegen erst nach bis zu 5 Minuten sichtbar.</li>
 <li>Alle drei Suchtools geben <code>indexedAt</code> (UTC) und <code>indexedLabel</code> mit aus — den Zeitpunkt des Indexaufbaus und das indizierte Label. Bei <code>fs_search_code</code> ist <code>indexedAt</code> der ältere der beiden Aufbauzeitpunkte (Methoden- und Code-File-Index). Ein Leerergebnis bedeutet damit nachvollziehbar „nicht in diesem Index“ statt „existiert nicht“.</li>
 <li>Fragen zum Verhalten von FrameworkStudio (Konzepte, Konfiguration, APIs) zuerst über <code>fs_search_help</code>/<code>fs_get_help</code> und <code>fs_get_api</code> klären, statt sie aus dem Repository-Code abzuleiten. Die Hilfe ist auf Deutsch: deutsche Suchbegriffe verwenden; Bezeichner wie <code>IFSServiceRegistrar</code> funktionieren unverändert.</li>
 </ul>

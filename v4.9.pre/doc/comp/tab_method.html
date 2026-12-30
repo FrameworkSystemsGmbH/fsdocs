@@ -107,6 +107,7 @@
 <pre><code class="lang-csharp">public void AcceptChanges()
 </code></pre>
 <p>Übernimmt alle Änderungen, indem es die OrgValues auf die PropertyValues und den Status auf Unchanged setzt. Es wird keine Datenbanktransaktion ausgeführt. Bei Collections führt diese Methode dazu, dass Objekte, deren Status Deleted ist, aus der Collection unwiderruflich entfernt werden.</p>
+<p><a href="#save">Save()</a> ruft diese Methode nicht selbst auf. Sie wird beim Commit der äußersten Transaktion ausgeführt.</p>
 <h2 id="adoptvalues">AdoptValues()</h2>
 <p>Verfügbar für Component / Collection</p>
 <p>Übernimmt alle Properties der übergebenen Component / Collection in die eigenen Properties. Von Unterobjekten wird eine Tiefen-Kopie (Clone) erzeugt.</p>
@@ -176,7 +177,7 @@ IEnumerable&lt;IDevFrameworkDataObject&gt; GetFetchNext(FrameworkQueryOptions op
 <p>Liest die Datensätze der Query einzeln über einen offenen DataReader und liefert sie nacheinander als neue Component-Instanzen zurück. Anders als bei einem Collection-Load werden die Datensätze nicht vollständig im Speicher gehalten. Die Methode eignet sich deshalb besonders für Massenverarbeitungen, bei denen sonst der Arbeitsspeicher stark ansteigen würde.</p>
 <p>Vor dem Lesen wird wie bei <a href="#load">Load()</a> die Methode <a href="#onbeforeload">OnBeforeLoad()</a> aufgerufen, nach dem Lesen jedes Datensatzes <a href="#onafterload">OnAfterLoad()</a>.</p>
 <p>Wird die Aufzählung vorzeitig beendet (z.B. mit <code>break</code> oder <code>GetFetchNext().Take(20)</code>), wird das Select-Command abgebrochen und die Verbindung geschlossen.</p>
-<p>Siehe auch die API-Dokumentation zu <a href="xref:FrameworkSystems.FrameworkBase.IDevFrameworkDataObject.GetFetchNext*"><code>GetFetchNext()</code></a>.</p>
+<p>Siehe auch die API-Dokumentation zu <a class="xref" href="../../api/FS.Hosting.Shared.IDevFrameworkDataObject.GetFetchNext.html"><code>GetFetchNext()</code></a>.</p>
 <h3 id="eigene-datenbankverbindung--keine-sicht-auf-die-laufende-transaktion">Eigene Datenbankverbindung – keine Sicht auf die laufende Transaktion</h3>
 <p><code>GetFetchNext()</code> öffnet <strong>eine eigene, neue Datenbankverbindung</strong>. Von der Connection der Component wird nur der Connection-String übernommen. Das ist Absicht: Während der DataReader offen ist, können in der Schleife über die eigentliche Connection weitere Datenbankbefehle ausgeführt werden, z.B. <code>Save()</code> der gelesenen Datensätze.</p>
 <p>Eine an der Connection der Component offene Transaktion (z.B. über <a href="#createtransaction">CreateTransaction()</a> oder <code>Connection.BeginTransaction()</code>) gilt für diese zweite Verbindung <strong>nicht</strong>. Daraus folgt:</p>
@@ -212,14 +213,32 @@ IEnumerable&lt;IDevFrameworkDataObject&gt; GetFetchNext(FrameworkQueryOptions op
 <pre><code class="lang-csharp">CreateTransaction()
 OnBeforeSaveCustom() (Entrypoint)
 OnBeforeSave() (Entrypoint)
-GlobalOnBeforeSaveAction() (Entrypoint)
-DeleteMarkedObjects()
+DeleteMarkedObject()
+OnBeforeSaveAction() (Entrypoint) -&gt; GlobalOnBeforeSaveAction() (Entrypoint)
 Aktion auf der Datenbank.
-AcceptChanges()
+OnAfterSaveAction() (Entrypoint) -&gt; GlobalOnAfterSaveAction() (Entrypoint)
 OnAfterSave() (Entrypoint)
 OnAfterSaveCustom() (Entrypoint)
+OrgValues werden auf die gespeicherten Werte gesetzt.
 Commit()
 </code></pre>
+<p>Beim Commit der <strong>äußersten</strong> Transaktion werden anschließend für alle beteiligten Components und Collections folgende Methoden ausgeführt:</p>
+<pre><code class="lang-csharp">AcceptChanges()
+OnAfterCommit() (Entrypoint)
+</code></pre>
+<p>Läuft der Save innerhalb einer bereits geöffneten Transaktion, werden <code>AcceptChanges()</code> und <code>OnAfterCommit()</code> also erst ausgeführt, wenn diese abgeschlossen wird.</p>
+<p><strong>OrgValues während des Speicherns</strong></p>
+<p>In <code>OnAfterSave()</code> und <code>OnAfterSaveCustom()</code> der <strong>Component</strong> liefern die OrgValues noch den Wert <strong>vor</strong> der Änderung. Die Änderung kann dort also noch ermittelt werden:</p>
+<pre><code class="lang-csharp">protected override void OnAfterSave()
+{
+    base.OnAfterSave();
+
+    // Differenz zwischen dem neuen und dem bisherigen Wert
+    FSdecimal difference = this.dcAmount - this.dcAmountOrgValue;
+}
+</code></pre>
+<p>Nach dem Aufruf von <code>Save()</code> liefern die OrgValues den gespeicherten Wert - auch dann, wenn eine äußere Transaktion noch nicht abgeschlossen ist. Wird diese zurückgerollt, werden die ursprünglichen OrgValues wiederhergestellt.</p>
+<p>In <code>OnAfterSave()</code> und <code>OnAfterSaveCustom()</code> der <strong>Collection</strong> ist der Save der einzelnen Components bereits abgeschlossen. Ihre OrgValues liefern dort schon den gespeicherten Wert. Die Änderung muss deshalb in der Component ermittelt werden.</p>
 <p>Läuft etwas in einem der Entrypoints schief und es wird eine Exception geworfen, wird die gesamte Transaktion abgebrochen und <strong>Rollback()</strong> ausgeführt.</p>
 <p>Es folgt eine Aufstellung, wie sich der Befehl bei den einzelnen Status verhält.</p>
 <p>FrameworkComponentState.Unchanged
@@ -340,7 +359,7 @@ Mit dieser Methode kann das im Vorfeld geprüft und ggf. <a href="#reloaddata">R
 <pre><code class="lang-csharp">protected virtual void OnAfterSave()
 </code></pre>
 <p>Diese Methode kann in der Component / Collection überschrieben werden.</p>
-<p>Wird nach dem Speichern aufgerufen.</p>
+<p>Wird nach dem Speichern, aber noch vor dem Commit aufgerufen. In der Component liefern die OrgValues hier noch den Wert vor der Änderung, in der Collection bereits den gespeicherten Wert, siehe <a href="#save">Save()</a>.</p>
 <p>Siehe auch <a href="#loadcount">LoadCount()</a></p>
 <p>Verfügbar an Component / Collection</p>
 <pre><code class="lang-csharp">public int LoadCount(string loadCondition)
@@ -352,6 +371,7 @@ Mit dieser Methode kann das im Vorfeld geprüft und ggf. <a href="#reloaddata">R
 <pre><code class="lang-csharp">protected virtual void OnAfterSaveCustom()
 </code></pre>
 <p>Diese Methode kann in der Component / Collection überschrieben werden.</p>
+<p>Wird direkt nach <a href="#onaftersave">OnAfterSave()</a> aufgerufen. Für die OrgValues gilt dasselbe wie dort.</p>
 <h2 id="loadcount-1">LoadCount()</h2>
 <p>Verfügbar an Component / Collection</p>
 <pre><code class="lang-csharp">public int LoadCount(string loadCondition)

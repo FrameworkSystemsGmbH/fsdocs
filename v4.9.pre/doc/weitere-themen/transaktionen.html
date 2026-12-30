@@ -262,6 +262,28 @@ if( bError )
 }
 </code></pre>
 <p>Dieser Mechanismus funktioniert nur nach einem Rollback. Ansonsten wird eine ganz normale Transaktion geöffnet, die sich unter die bereits geöffnete Transaktion eingliedert. Diese würde entweder erst ganz am Ende commitet oder im Fehlerfall auch wieder rollbacked werden.</p>
+<h3 id="diagnose-unterdrückter-exceptions">Diagnose unterdrückter Exceptions</h3>
+<p>Wird eine Exception unterdrückt und anschließend auf der bereits zurückgerollten Transaktion weitergearbeitet, gibt das Framework Hinweise auf die Ursache:</p>
+<ul>
+<li><strong>Eine neue Transaktion wird geöffnet</strong>, z. B. durch einen weiteren Save. Dann wird eine <code>FrameworkDataTransactionException</code> mit der Meldung „The active transaction has to be open in order to create a new inner transaction.“ geworfen. Die Meldung nennt zusätzlich den Zeitpunkt des Rollbacks und, falls bekannt, den Typ der Exception, die beim Save zum Rollback geführt hat.</li>
+<li><strong>Auf der äußersten Transaktion wird <code>Commit()</code> aufgerufen.</strong> Der Commit hat keine Wirkung, weil die Daten bereits verworfen wurden. Es wird keine Exception geworfen.</li>
+</ul>
+<p>Wurde innerhalb der aktuellen physikalischen Transaktion zurückgerollt, ist beim Öffnen einer neuen Transaktion als <code>InnerException</code> eine <code>FrameworkDataTransactionRolledBackException</code> angehängt. Ist die aktive Transaktion aus einem anderen Grund nicht offen (z. B. eine innere Transaktion nach <code>Commit()</code> noch nicht freigegeben), entfallen der Rollback-Hinweis in der Meldung und die <code>InnerException</code>. Die Meldung der <code>FrameworkDataTransactionRolledBackException</code> enthält den Zeitpunkt und den Callstack des Rollbacks („Rolled back at point“). Ist die Exception bekannt, die beim Save zum Rollback geführt hat, ist sie wiederum deren <code>InnerException</code>. Ist keine Ursache bekannt, sagt die Meldung das ausdrücklich: Die Transaktion wurde dann ohne <code>Commit()</code> verlassen, explizit mit <code>Rollback()</code> zurückgerollt oder die Exception ist nicht innerhalb eines Saves aufgetreten. Wer die Exception vollständig mit <code>ToString()</code> protokolliert, z. B. in ein Anwendungsprotokoll, hat damit alle Informationen ohne Zugriff auf den Trace.</p>
+<pre><code class="lang-text">FrameworkDataTransactionException: The active transaction has to be open in order to create a new inner transaction. The transaction was rolled back at 2026-12-08 11:58:18.925. See InnerException for the point of rollback.
+ ---&gt; FrameworkDataTransactionRolledBackException: The transaction was rolled back at 2026-12-08 11:58:18.925. No exception was recorded as the cause: ...
+      Rolled back at point:
+         at FS.DataClient.FrameworkDataTransaction.Dispose()
+         at ...
+</code></pre>
+<p>Zusätzlich wird in beiden Fällen eine Warnung über <code>System.Diagnostics.Trace</code> geschrieben, z. B. ins Windows-EventLog des Dienstes bzw. an den RuntimeSupervisor. Die Warnung enthält:</p>
+<ul>
+<li>den Callstack des Aufrufs (<code>BeginTransaction</code> bzw. <code>Commit</code>),</li>
+<li>Zeitpunkt und Callstack des Rollbacks („Rolled back at point“). Daran ist erkennbar, in welchem using-Block bzw. Save die Transaktion zurückgerollt wurde,</li>
+<li>die vollständige Exception, die zum Rollback geführt hat („Exception that caused the rollback“), falls bekannt.</li>
+</ul>
+<p>Beim Öffnen einer neuen Transaktion wird die Warnung nur einmal pro Rollback geschrieben, auch wenn danach weitere Saves fehlschlagen. Die Callstacks werden auf 50 Frames und die gesamte Warnung auf 30.000 Zeichen gekürzt, damit sie in einen EventLog-Eintrag passt.</p>
+<p>Gesucht wird der Rollback nur innerhalb der aktuellen physikalischen Transaktion. Eine mit <code>TransactionBeginMode.Rollback</code> geöffnete Transaktion meldet also nicht den Rollback der äußeren Transaktion.</p>
+<p>Der Callstack zeigt die Stelle des Rollbacks, nicht die Stelle, an der die Exception unterdrückt wurde. Diese liegt im Aufrufpfad weiter außen.</p>
 <h2 id="beispiel-einer-transaktion">Beispiel einer Transaktion</h2>
 <pre><code class="lang-csharp">// Transaktion starten
 using (FrameworkDataTransaction oTrans = oObjectXY.CreateTransaction())

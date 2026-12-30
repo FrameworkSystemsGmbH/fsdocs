@@ -87,6 +87,189 @@
         <article data-uid="">
 <h1 id="release-information-framework-studio-49">Release-Information Framework Studio 4.9</h1>
 
+<h2 id="491-08012027">4.9.1 (08.01.2027)</h2>
+<p>Die Auslieferung umfasst die folgenden Pakete:</p>
+<ul>
+<li>FS_4.9.1_Setup_x64</li>
+<li>RS_4.8.7_Setup_x64</li>
+</ul>
+<p>Die Liste mit allen aktuellen Installations-Paketen finden Sie <a href="aktuelle-pakete.html">hier</a>.</p>
+<h4 id="mcp-server-beta">MCP-Server (Beta)</h4>
+<h5 id="zugriff-und-sicherheit">Zugriff und Sicherheit</h5>
+<ul>
+<li>Der MCP-Server nimmt nur noch Anfragen von Clients an, die unter demselben Windows-Benutzer laufen wie die IDE. Auf gemeinsam genutzten Rechnern (z.B. Terminalservern) haben andere angemeldete Benutzer damit keinen Zugriff mehr. Abgewiesene Clients erhalten eine Meldung mit Hinweis auf den Port, siehe <a href="../doc/mcp-server/mcp-server.html#zugriff-verweigert">Zugriff verweigert</a>.</li>
+<li>Anfragen aus dem Browser (mit <code>Origin</code>-Header) werden grundsätzlich abgelehnt, auch die bisher erlaubten Origins von Claude.</li>
+<li>Muss der Server auf einen anderen Port ausweichen, schreibt die IDE eine Warnung mit der neuen URL ins Output-Fenster.</li>
+</ul>
+<h5 id="neue-funktionen">Neue Funktionen</h5>
+<ul>
+<li><code>fs_get</code> liefert mit <code>elementType=workflow</code> die Verdrahtung eines Workflows: Workflow-Events, Instanzen, Links mit Parameter-Zuordnung und Trigger. <code>detail: summary</code> gibt eine Kurzfassung aus. Siehe <a href="../doc/mcp-server/tools.html#workflows">Workflows</a>.</li>
+<li><code>fs_get</code> findet mit dem neuen <code>elementType=workflow_event</code> alle Workflows, die auf ein Workflow-Event reagieren.</li>
+<li><code>fs_get_devobject</code> gibt mit dem neuen Parameter <code>sections</code> nur ausgewählte Abschnitte eines Elements aus, z.B. nur die Controls einer Form. Siehe <a href="../doc/mcp-server/tools.html#abschnitte-ausw%C3%A4hlen">Abschnitte auswählen</a>.</li>
+<li><code>fs_search_code</code> durchsucht auch den von Hand geschriebenen Get-/Set-Code der Properties von Components und Modular Components.</li>
+<li><code>fs_get</code> liest mit <code>elementType=namespace</code> die Referenzen eines Namespaces, mit <code>effective: true</code> die beim Compile wirksamen Referenzen inklusive der geerbten. <code>fs_get_devobject</code> liefert für Code Files die wirksamen Usings (<code>effectiveUsings</code>).</li>
+<li><code>fs_get_environment</code> liefert zusätzlich das aktive Label, die Package-Hierarchie mit dem Label je Package sowie Version, Kanal, Build-Datum und Commit des IDE-Builds.</li>
+<li><code>fs_get_element_changelog</code> meldet neben Methoden auch geänderte Properties (<code>propertyChanges</code>) mit den geänderten Attributen (<code>changedAttributes</code>). Abschalten lässt sich das über <code>includeProperties: false</code>.</li>
+<li><code>fs_get_element_history</code> liefert die Historie über alle Labels hinweg und kennt dafür die Parameter <code>label</code>, <code>includeOlderLabels</code> und <code>sinceLabel</code>.</li>
+<li>Die History-Tools (<code>fs_get_element_history</code>, <code>fs_get_method_history</code>, <code>fs_diff_method</code>, <code>fs_get_element_changelog</code>) wählen mit dem neuen Parameter <code>package</code> die Schicht der Customizing-Kette, z.B. um die Historie der Basis einer überschriebenen Methode zu lesen.</li>
+</ul>
+<h5 id="verbesserungen">Verbesserungen</h5>
+<ul>
+<li><code>fs_get_devobject</code> gibt bei Forms mit <code>detail: summary</code> (Default) nur noch Properties und Methoden aus, damit die Übersicht auch bei großen Forms kompakt bleibt. Die ausgelassenen Abschnitte (Controls, AccessUnits, Workflow-Events, Benutzerdokumentation) nennt <code>omittedSections</code>; abrufen lassen sie sich mit <code>sections</code> oder <code>detail: full</code>.</li>
+<li><code>fs_get_devobject</code> liefert in der Übersicht je Methode die vollständige Deklaration (<code>declaration</code>). Außerdem ist erkennbar, ob eine Methode eine XML-Summary hat (<code>hasSummary</code>), ein Konstruktor ist (<code>isConstructor</code>) oder in das generierte Interface übernommen wird (<code>generateInterface</code>).</li>
+<li><code>fs_search_dependencies</code> beschreibt sein Ergebnis jetzt richtig: Es liefert die Elemente, die das angegebene Element verwenden, nicht die von ihm referenzierten. Die Ausgabefelder heißen deshalb <code>usedBy</code> und <code>totalUsedBy</code> (bisher <code>dependencies</code> und <code>totalDependencies</code>).</li>
+<li><code>fs_search_dependencies</code> nennt mit <code>subElementName</code> und <code>subElementType</code> den Teil des Elements, der den Verweis enthält, z.B. die Property oder die Datenbankspalte.</li>
+<li>Changelog und Historie ordnen jede Version dem Label ihres Check-ins zu. Der Changelog ist je Label gruppiert und vergleicht jede Version mit der vorigen Version desselben Labels (<code>comparedTo</code>).</li>
+<li><code>fs_get_method_history</code>, <code>fs_diff_method</code> und <code>fs_get_element_changelog</code> mit <code>methodFilter</code> lesen eine Methode, die eine Customization nicht überschreibt, automatisch aus der Base-Schicht, die sie definiert.</li>
+<li><code>fs_search_code</code> durchsucht auch die Basisfassung überschriebener Methoden. Eine überschriebene Methode erscheint je Package einmal.</li>
+<li>Wird eine Methode nicht gefunden, nennt die Fehlermeldung Methoden mit ähnlichem Namen statt aller Methoden des Elements.</li>
+<li>Methoden, deren Name Leerzeichen am Anfang oder Ende hat, werden gefunden und mit getrimmtem Namen ausgegeben.</li>
+<li><code>fs_get_devobject</code>, <code>fs_get_inheritance_tree</code> und <code>fs_search_dependencies</code> finden auch Root-Namespaces (z.B. <code>NV</code>). Für eingebaute Datentypen wie <code>FSbool</code> verweist die Fehlermeldung auf <code>fs_get_api</code> und die Hilfe. Passt <code>elementType</code> nicht zum Element, nennt die Meldung den passenden Typ und das passende Tool.</li>
+<li><code>fs_get</code> mit <code>elementType=documentation_owner</code> liefert bei Kapiteln, die die Benutzerdoku einer Form sind, Name, <code>fullName</code> und <code>type</code> der Form statt <code>(unnamed)</code>.</li>
+</ul>
+<p>Details siehe <a href="../doc/mcp-server/mcp-server.html">MCP-Server</a> und <a href="../doc/mcp-server/tools.html">Tools des MCP-Servers</a>.</p>
+<h4 id="neue-dlls">Neue DLLs</h4>
+<p>Der MSTest-Adapter (<code>MSTest.TestAdapter</code> 4.3.3) wird jetzt zusammen mit <code>MSTest.TestFramework</code> ausgeliefert.
+Folgende DLLs werden zusätzlich von Framework Studio ausgeliefert:</p>
+<table>
+<thead>
+<tr>
+<th>DLL</th>
+<th>Herkunft (NuGet-Paket)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MSTest.TestAdapter.dll</code></td>
+<td>MSTest.TestAdapter</td>
+</tr>
+<tr>
+<td><code>MSTestAdapter.PlatformServices.dll</code></td>
+<td>MSTest.TestAdapter</td>
+</tr>
+<tr>
+<td><code>Microsoft.Testing.Platform.dll</code></td>
+<td>Microsoft.Testing.Platform</td>
+</tr>
+<tr>
+<td><code>Microsoft.Testing.Extensions.VSTestBridge.dll</code></td>
+<td>Microsoft.Testing.Extensions.VSTestBridge</td>
+</tr>
+<tr>
+<td><code>Microsoft.Testing.Extensions.TrxReport.Abstractions.dll</code></td>
+<td>Microsoft.Testing.Extensions.TrxReport.Abstractions</td>
+</tr>
+<tr>
+<td><code>Microsoft.TestPlatform.CoreUtilities.dll</code></td>
+<td>Microsoft.TestPlatform.ObjectModel</td>
+</tr>
+<tr>
+<td><code>Microsoft.TestPlatform.PlatformAbstractions.dll</code></td>
+<td>Microsoft.TestPlatform.ObjectModel</td>
+</tr>
+<tr>
+<td><code>Microsoft.VisualStudio.TestPlatform.ObjectModel.dll</code></td>
+<td>Microsoft.TestPlatform.ObjectModel</td>
+</tr>
+<tr>
+<td><code>System.Reflection.Metadata.dll</code></td>
+<td>System.Reflection.Metadata</td>
+</tr>
+</tbody>
+</table>
+<h4 id="aktualisierte-bibliotheken">Aktualisierte Bibliotheken</h4>
+<table>
+<thead>
+<tr>
+<th>Bibliothek</th>
+<th>bisher</th>
+<th>neu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System.Text.Json</td>
+<td>10.0.15</td>
+<td>10.0.16</td>
+</tr>
+<tr>
+<td>System.Formats.Asn1</td>
+<td>10.0.15</td>
+<td>10.0.16</td>
+</tr>
+<tr>
+<td>Microsoft.Extensions.* (DI, Logging, ...)</td>
+<td>10.0.15</td>
+<td>10.0.16</td>
+</tr>
+</tbody>
+</table>
+<h4 id="updates">Updates</h4>
+<ul>
+<li>Die Bibliothek <code>Microsoft.AspNetCore.Mvc.NewtonsoftJson</code> im Reporting-Broker wurde von Version 8.0.34 auf Version 10.0.16 aktualisiert.
+Damit ist die Sicherheitslücke <a href="https://github.com/advisories/GHSA-ffhp-5cmr-mj35">GHSA-ffhp-5cmr-mj35</a> behoben.</li>
+<li>Im RuntimeSupervisor wurden folgende Bibliotheken aktualisiert:
+<ul>
+<li>DataTables auf 1.13.11</li>
+<li>jQuery DateTimePicker auf 2.5.21</li>
+<li>jQuery BlockUI auf 2.70.0</li>
+<li>Select2 und weitere nicht mehr benötigte Skripte wurden entfernt</li>
+</ul>
+</li>
+<li>Die Bibliothek <code>Microsoft.AspNetCore.Mvc.Formatters.Json</code> für die REST-Services wurde von Version 2.3.14 auf Version 2.3.15 aktualisiert.
+Damit ist die Sicherheitslücke <a href="https://github.com/advisories/GHSA-ffhp-5cmr-mj35">GHSA-ffhp-5cmr-mj35</a> behoben.</li>
+<li>Die Bibliothek <code>Microsoft.AspNetCore.Mvc</code> für die REST-Services wurde von Version 2.3.14 auf Version 2.3.15 aktualisiert.
+Damit ist die Sicherheitslücke <a href="https://github.com/advisories/GHSA-c35g-x539-955v">GHSA-c35g-x539-955v</a> behoben.</li>
+<li>Damit Anwendungen MailKit/MimeKit ab Version 4.18 nutzen können, wird die Bibliothek <code>BouncyCastle.Cryptography</code> 2.7.0 neu mit ausgeliefert.</li>
+<li><code>System.ValueTuple.dll</code> wird nicht mehr mit Framework Studio ausgeliefert, da <code>System.ValueTuple</code> Bestandteil von .NET Framework 4.8 ist.</li>
+<li>Angular wurde auf die Version 22.3.4 aktualisiert. Das betrifft folgende Systeme:
+<ul>
+<li>den in FS integrierten Code-Editor Monaco,</li>
+<li>das Dokumentations-System,</li>
+<li>die StartPage,</li>
+<li>und den HTMLClient.</li>
+</ul>
+</li>
+<li>Der HTML Client und die dazugehörige Mobile Client App wurden auf die Version 1.0.67 aktualisiert.</li>
+<li>Das <em>JxBrowser</em> Control für den Java-Client wurde von Version 9.6.0 auf Version 9.7.1 aktualisiert.
+Das entspricht Chromium 159. Release-Notes des Control-Herstellers: <a href="https://teamdev.com/jxbrowser/releases/2026/v9-7-1/">https://teamdev.com/jxbrowser/releases/2026/v9-7-1/</a></li>
+<li>Das CefSharp Browser-Control in der IDE wurde auf Version 158.0.70 upgedatet.</li>
+</ul>
+<h4 id="korrigierte-fehler">Korrigierte Fehler</h4>
+<ul>
+<li><p><strong>IDE</strong>: Beim Ändern eines Werts (z. B. <code>Name</code>) im
+Property Grid kann die IDE dauerhaft hängen bleiben, wenn der Wert durch
+Klick in den Code-Editor übernommen wird.</p>
+</li>
+<li><p>2026120880 - <strong>DataClient</strong>: <code>LoadCount</code> wirft die Ausnahme <code>Sql Parser Error: unexpected end of statement</code>, wenn die Bedingung einen mit
+<code>DB.SqlStringLike(pattern, args)</code> erzeugten LIKE-Vergleich enthält. <code>Load</code>
+und <code>GetFetchNext</code> liefern mit derselben Bedingung korrekte Ergebnisse.</p>
+</li>
+<li><p>2026120894 - <strong>DataClient</strong>: SQL-Kommentare, die <strong>nicht</strong> mit einem
+Zeilenumbruch enden, werfen eine <code>SqlLexerException(&quot;Unexpected end of statement ...&quot;)</code>.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Die Methode GetDBDifferences(DBConnectionDescription wanted,
+DBConnectionDescription real, DBAnalyzeOptions options) kann nun auch eine
+FrameworkException werfen.</p>
+</div>
+</li>
+<li><p>2026120961 - <strong>DataClient (SQL Server)</strong>: Die Umstellung einer Spalte von
+<code>real</code> oder <code>float</code> auf <code>decimal</code> wird nicht mehr pauschal als nicht
+auflösbare Abweichung (<code>Unsolvable</code>) gemeldet. Sie gilt jetzt als kritische
+Änderung (<code>CriticalChange</code>), weil Werte auf die gewünschte Scale gerundet
+werden. Enthält die Tabelle Daten, wird die Konvertierung vorab per <code>CAST</code>
+geprüft; schlägt die Prüfung fehl (z. B. durch einen Überlauf der
+Precision), wird die Abweichung als <code>Unsolvable</code> gemeldet.</p>
+</li>
+<li><p>2026120970 - <strong>Services</strong>: Der REST-Endpunkt in den WCF-Services setzt ein
+ungültiges Header Content-Encoding: utf-8, anstatt das charset im
+Content-Type zu definieren.</p>
+</li>
+<li><p><strong>IDE</strong>: Beim Schließen eines Designers während einer Eingabe im
+Code-Editor Monaco kann die IDE hängen bleiben.</p>
+</li>
+</ul>
 <h2 id="490-04122026">4.9.0 (04.12.2026)</h2>
 <p>Die Auslieferung umfasst die folgenden Pakete:</p>
 <ul>
@@ -98,7 +281,7 @@
 <ul>
 <li>Der Authentication Service kann nun ein <code>JWT</code> eines registrierten Identity Providers direkt verarbeiten.</li>
 </ul>
-<h3 id="aktualisierte-bibliotheken">Aktualisierte Bibliotheken</h3>
+<h3 id="aktualisierte-bibliotheken-1">Aktualisierte Bibliotheken</h3>
 <p>Mit Framework Studio 4.9 wurden die Versionen aller referenzierten Pakete aktualisiert.
 Die folgende Tabelle zeigt die Bibliotheken, die für eigenen Anwendungscode am relevantesten sind:</p>
 <table>
@@ -192,12 +375,37 @@ Details siehe <a href="../doc/resources/reference-check.html">Referenz-Prüfung 
 </div>
 <h4 id="neue-dlls-im-publish">Neue DLLs im Publish</h4>
 <p>Folgende DLLs werden beim Publish und beim Publish2Go nun zusätzlich ausgeliefert:</p>
-<ul>
-<li><code>Microsoft.Bcl.HashCode.dll</code></li>
-<li><code>Microsoft.Data.SqlClient.Extensions.Abstractions.dll</code></li>
-<li><code>Microsoft.Data.SqlClient.Internal.Logging.dll</code></li>
-<li><code>SQLite.Interop.dll</code></li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>DLL</th>
+<th>Herkunft (NuGet-Paket)</th>
+<th>Hinweis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Microsoft.Bcl.HashCode.dll</code></td>
+<td>Microsoft.Bcl.HashCode</td>
+<td>Abhängigkeit der aktualisierten Pakete</td>
+</tr>
+<tr>
+<td><code>Microsoft.Data.SqlClient.Extensions.Abstractions.dll</code></td>
+<td>Microsoft.Data.SqlClient</td>
+<td>neu ab Microsoft.Data.SqlClient 7</td>
+</tr>
+<tr>
+<td><code>Microsoft.Data.SqlClient.Internal.Logging.dll</code></td>
+<td>Microsoft.Data.SqlClient</td>
+<td>neu ab Microsoft.Data.SqlClient 7</td>
+</tr>
+<tr>
+<td><code>SQLite.Interop.dll</code></td>
+<td>System.Data.SQLite</td>
+<td>native Bibliothek, wird von <code>System.Data.SQLite.dll</code> benötigt</td>
+</tr>
+</tbody>
+</table>
 <h3 id="sql-server">SQL Server</h3>
 <p>Binärspalten (Bilder, Dateien) wurden von FS bislang immer als veralteter Typ <code>image</code> neu angelegt.
 Der <code>image</code> Datentyp ist seit 2006 deprecated.</p>

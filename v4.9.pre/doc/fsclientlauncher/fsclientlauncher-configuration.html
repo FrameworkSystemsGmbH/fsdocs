@@ -186,9 +186,10 @@ Wird der Broker per SSL angesprochen, dann ist es erforderlich, dass das Client-
 <h2 id="java-laufzeitumgebung">Java-Laufzeitumgebung</h2>
 <p>Der Client Launcher beinhaltet eine eigene Java Laufzeitumgebung, mit der der Client gestartet wird.
 Die Installation einer separaten Java Laufzeitumgebung ist für den Betrieb des Client-Launchers nicht erforderlich.</p>
-<p>Mit der Umgebungsvariablen <code>FSCL_JRE8</code> und <code>FSCL_JDK11</code> kann bei Bedarf eine abweichende selbst installierte Java Laufzeitumgebung konfiguriert werden.
-Das kann sinnvoll sein, wenn man beispielsweise eine andere Version oder eine 64-Bit Variante der Java Laufzeitumgebung genutzt werden möchte.</p>
-<p>Diese Umgebungsvariable kann in der System-Steuerung von Windows auf Benutzer- oder System-Ebene definiert werden.
+<p>Mit den Umgebungsvariablen <code>FSCL_JRE8</code>, <code>FSCL_JDK11</code> und <code>FSCL_JDK21</code> kann bei Bedarf eine abweichende selbst installierte Java Laufzeitumgebung konfiguriert werden.
+Das kann sinnvoll sein, wenn man beispielsweise eine andere Version oder eine 64-Bit Variante der Java Laufzeitumgebung genutzt werden möchte.
+Ist die Umgebungsvariable für die verwendete Java-Version gesetzt, wird immer die dort angegebene Laufzeitumgebung genutzt, auch wenn die mitgelieferte Laufzeitumgebung nicht vorhanden ist.</p>
+<p>Diese Umgebungsvariablen können in der System-Steuerung von Windows auf Benutzer- oder System-Ebene definiert werden.
 Nach der Änderung der Einstellung ist ggf. ein Neustart des Prozesses (z.B. auch der Framework Studio IDE) nötig, damit die Einstellung zieht.</p>
 <div class="IMPORTANT">
 <h5>Important</h5>
@@ -199,6 +200,8 @@ Nach der Änderung der Einstellung ist ggf. ein Neustart des Prozesses (z.B. auc
 set FSCL_JRE8=C:\JAVA\JRE8
 rem Zeigt auf das Verzeichnis für die JDK11 Laufzeitumgebung (Experimental)
 set FSCL_JDK11=C:\JAVA\JDK11_x64
+rem Zeigt auf das Verzeichnis für die JDK21 Laufzeitumgebung (ab Version 4.8)
+set FSCL_JDK21=C:\JAVA\JDK21_x64
 
 rem Start des Client Launchers mit dem &quot;Start Application&quot; Link aus der Broker Start-Seite
 &quot;%ProgramFiles%\Framework Systems\FS Client Launcher\FSClientLauncher.exe&quot; &quot;fsclientlauncher:launch?broker=http://.....&quot;

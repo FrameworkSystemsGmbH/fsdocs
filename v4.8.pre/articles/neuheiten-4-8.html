@@ -214,8 +214,16 @@ SELECT 1 FROM Tabelle # ORDER BY [Spalte1, [Spalte2]
 
 -- Kommentar nicht richtig beendet - Where Bedingung wurde ignoriert.
 SELECT 1 FROM Tabelle /* Ein Kommentar * / WHERE [Spalte] = 7
+
+-- Doppelte Anführungszeichen (z.B. aus Oracle) wurden ignoriert. Richtig ist: Spalte oder [Spalte]
+SELECT &quot;Spalte&quot; FROM Tabelle
 </code></pre>
 <p>Derartige falsche Statements führen jetzt zu entsprechenden SQL-Fehlern.</p>
+<div class="IMPORTANT">
+<h5>Important</h5>
+<p>Davon können auch View-Definitionen betroffen sein, die ursprünglich aus einer Datenbank übernommen wurden.
+Sie führen beim Kompilieren zum Fehler <code>FSErr[1065]</code>. Weitere Informationen finden sich im Kapitel <a href="../doc/database/dbtable.html#registerkarte-view">DBTable</a>.</p>
+</div>
 <h2 id="oauthgraph-im-runtime-supervisor">OAuth/Graph im Runtime Supervisor</h2>
 <p>Der E-Mail-Versand über den Runtime Supervisor wurde erweitert.
 Es ist nun möglich E-Mails über Graph mit Hilfe von OAuth und EntraID zu versenden.</p>

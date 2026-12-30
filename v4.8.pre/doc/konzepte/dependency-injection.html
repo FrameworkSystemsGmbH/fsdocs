@@ -160,11 +160,54 @@ Framework Studio bietet dafür das Interface <a class="xref" href="../../api/FS.
     return services;
 }
 </code></pre>
-<p>Beim Start der Anwendung wird nach allen Modular Components gescannt, die dieses Interface implementieren und die Registrierungen ausgeführt.</p>
+<p>Beim Kompilieren des CompileSteps GlobalObjects werden alle Modular Components mit diesem Interface eingesammelt.
+Beim Start der Anwendung werden sie erzeugt und ihre Registrierungen ausgeführt.</p>
 <div class="IMPORTANT">
 <h5>Important</h5>
 <p>Bei einem neuen FSServiceRegistrar muss der GlobalObjects CompileStep kompiliert werden.</p>
 </div>
+<p>Dafür müssen folgende Voraussetzungen erfüllt sein:</p>
+<ul>
+<li><code>FS.Hosting.Shared.IFSServiceRegistrar</code> ist mit FullName im Feld <a href="../modcomp/modcomp.html#interfaces"><strong>Interfaces</strong></a> der Modular Component selbst eingetragen.
+Wird das Interface nur über die <strong>BaseClass</strong> geerbt, wird der Registrar nicht eingesammelt.</li>
+<li>Die Klasse ist nicht abstrakt und hat einen öffentlichen, parameterlosen Konstruktor.
+Abhängigkeiten können in einen Registrar nicht injiziert werden, weil der DI-Container zu diesem Zeitpunkt noch nicht existiert.</li>
+<li>Der <a href="../modcomp/modcomp.html#compile-step"><strong>Compile Step</strong></a> ist <code>Interface</code>, <code>Service</code> oder <code>Component</code>.
+Bei <code>RestService</code> und <code>UnitTest</code> wird der Registrar nicht eingesammelt. Der Compiler meldet das nur als Warnung <code>FSWarn[2057]</code>, die Services fehlen dann zur Laufzeit.</li>
+</ul>
+<h3 id="reihenfolge-und-mehrfachregistrierung">Reihenfolge und Mehrfachregistrierung</h3>
+<p>Die Services werden in dieser Reihenfolge registriert:</p>
+<ol>
+<li>die Services von Framework Studio</li>
+<li>die Registrare des Basis-Packages</li>
+<li>die Registrare des Customizing-Packages</li>
+</ol>
+<p>Innerhalb eines Packages werden die Registrare alphabetisch nach ihrem FullName ausgeführt.</p>
+<p>Wird ein Service mehrfach registriert, gilt das Verhalten des Microsoft DI-Containers:</p>
+<ul>
+<li><code>GetService()</code> und die Konstruktor-Injektion liefern die <strong>zuletzt</strong> registrierte Implementierung.</li>
+<li><code>GetServices()</code> liefert <strong>alle</strong> registrierten Implementierungen.</li>
+</ul>
+<p>Ein Customizing-Package kann dadurch die Registrierung eines Basis-Packages ersetzen, indem es denselben Service in einem eigenen Registrar erneut registriert.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Wird ein vorhandener Registrar customized, darf <code>IFSServiceRegistrar</code> im Customizing nicht noch einmal im Feld <strong>Interfaces</strong> eingetragen werden.
+Sonst wird der Registrar für beide Packages eingesammelt und <code>RegisterServices()</code> zweimal ausgeführt.</p>
+</div>
+<h3 id="prüfung-der-registrierungen">Prüfung der Registrierungen</h3>
+<p>Ob eine fehlerhafte Registrierung sofort auffällt, hängt davon ab, wie die Anwendung gestartet wird:</p>
+<ul>
+<li><strong>Broker, gestartet aus Framework Studio</strong>: Der DI-Container wird beim Start geprüft.
+Fehlt eine Registrierung oder verwendet ein Singleton einen Scoped Service (Captive Dependency), startet die Anwendung nicht.
+Registrierungen über eine Factory (z.B. <code>services.AddScoped(sp =&gt; ...)</code>) können dabei nicht geprüft werden.</li>
+<li><strong>Service und REST-Service, gestartet aus Framework Studio, sowie alle produktiven Anwendungen</strong>: Die Registrierungen werden beim Start nicht geprüft.
+Eine fehlende Registrierung führt erst dann zu einem Fehler, wenn der Service zum ersten Mal benötigt wird.</li>
+</ul>
+<div class="TIP">
+<h5>Tip</h5>
+<p>Registrare, die in einem Service oder REST-Service verwendet werden, können durch einen Start des Brokers aus Framework Studio geprüft werden.</p>
+</div>
+<p>Wie Services in eine Modular Component injiziert werden, ist im Kapitel <a href="../modcomp/modcomp.html#constructor">Modular Components</a> beschrieben.</p>
 <h2 id="ifsappstartuphook">IFSAppStartupHook</h2>
 <p>Das Interface <a class="xref" href="../../api/FS.Hosting.Shared.IFSAppStartupHook.html"><code>IFSAppStartupHook</code></a> bietet die Möglichkeit, beim Start des Brokers eigene Logik auszuführen.
 Die Methode <a class="xref" href="../../api/FS.Hosting.Shared.IFSAppStartupHook.OnStartup.html#FS_Hosting_Shared_IFSAppStartupHook_OnStartup"><code>OnStartup()</code></a> wird einmalig aufgerufen, nachdem der Dependency-Container aufgebaut wurde.</p>
